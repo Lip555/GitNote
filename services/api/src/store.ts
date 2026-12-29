@@ -57,7 +57,8 @@ interface DbShape {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = resolve(here, '../data');
+/** 运行期数据目录：部署环境由 run.sh 指到 TMPDIR（重启可丢），本地开发沿用 services/api/data */
+const DATA_DIR = process.env.GITNOTE_DATA_DIR ?? resolve(here, '../data');
 const DATA_FILE = resolve(DATA_DIR, 'db.json');
 
 const empty = (): DbShape => ({ users: [], accounts: [], sessions: [], sync: {}, gh_cache: {} });

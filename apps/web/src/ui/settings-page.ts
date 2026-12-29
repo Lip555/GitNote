@@ -9,7 +9,7 @@ import {
   setGithubToken,
 } from '../settings';
 import { downloadRecommendScript } from '../export-script';
-import { currentUser, githubLoginUrl, isLoggedIn, logout } from '../api/account';
+import { currentUser, githubLoginUrl, IS_STATIC_MIRROR, isLoggedIn, logout } from '../api/account';
 import { lastSyncAt, syncNow } from '../sync';
 
 /** F9 设置与隐私：默认关闭行为记录/个性化；AI 密钥仅内存，GitHub 令牌存本机 */
@@ -41,7 +41,9 @@ export function renderSettingsPage(root: HTMLElement): void {
           </div>
         </div>
         <p class="set-note">上次同步：<b id="set-sync-time">${lastSyncAt() ? new Date(lastSyncAt()).toLocaleString() : '尚未同步'}</b> · 本地修改会自动同步，失败不影响使用。</p>`
-            : `<p class="set-note">当前为<b>纯本地模式</b>：全部数据只保存在这台设备的浏览器里，应用不发出任何上传请求。用 GitHub 登录可开启云同步（多设备一致），不登录也完全不影响使用。</p>
+            : IS_STATIC_MIRROR
+              ? `<p class="set-note">当前为<b>纯本地模式</b>：全部数据只保存在这台设备的浏览器里，应用不发出任何上传请求。此页面是静态镜像，不支持 GitHub 登录与云同步，请使用在线版。</p>`
+              : `<p class="set-note">当前为<b>纯本地模式</b>：全部数据只保存在这台设备的浏览器里，应用不发出任何上传请求。用 GitHub 登录可开启云同步（多设备一致），不登录也完全不影响使用。</p>
         <div class="set-btns">
           <button class="btn cta" id="set-login">使用 GitHub 登录</button>
         </div>

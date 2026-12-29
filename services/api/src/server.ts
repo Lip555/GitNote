@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { config } from './env.ts';
 import { authorizeUrl, checkState, createSession, destroySession, exchangeCode, makeState, upsertUser, userOfToken } from './oauth.ts';
 import { store } from './store.ts';
@@ -13,6 +16,10 @@ import { clearCookie, cookies, json, readBody, redirect, sessionCookie } from '.
  */
 
 const SESSION_MAX_AGE = 30 * 24 * 3600;
+
+/** 网页入口：在线版 index.html 与 server.js 同目录；本地开发回落到仓库 docs/（本地页面由 vite 提供） */
+const here = dirname(fileURLToPath(import.meta.url));
+const WEB_ENTRIES = [resolve(here, 'index.html'), resolve(here, '../../docs/index.html')];
 
 function userFrom(req: IncomingMessage) {
   const token = cookies(req).gn_session;
@@ -37,6 +44,17 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (path === '/health') {
     json(res, 200, { ok: true, service: 'gitnote-api' });
     return;
+  }
+
+  // ---- 网页入口（同源托管：登录会话 cookie 免跨域） ----
+  if (path === '/' && method === 'GET') {
+    const entry = WEB_ENTRIES.find((p) => existsSync(p));
+    if (entry) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(readFileSync(entry));
+      return;
+    }
   }
 
   // ---- GitHub OAuth（只读 read:user） ----
@@ -173,6 +191,6 @@ const server = createServer((req, res) => {
   });
 });
 
-server.listen(config.port, '127.0.0.1', () => {
+server.listen(config.port, '0.0.0.0', () => {
   console.log(`[gitnote-api] http://localhost:${config.port} （OAuth 回调：${config.publicBase}/auth/github/callback）`);
 });

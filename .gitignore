@@ -1,6 +1,7 @@
 node_modules/
 release/
 services/api/data/
+services/api/dist/
 *.log
 .DS_Store
 .env

@@ -12,7 +12,7 @@ import { openFollowPanel } from './ui/follow-panel';
 import { mountRankView } from './ui/ranking';
 import { bindCollectionActions, renderMyPage } from './ui/my';
 import { renderSettingsPage } from './ui/settings-page';
-import { currentUser, githubLoginUrl, initAccount, isLoggedIn, onAuthChange } from './api/account';
+import { currentUser, githubLoginUrl, initAccount, IS_STATIC_MIRROR, isLoggedIn, onAuthChange } from './api/account';
 import { initSync } from './sync';
 import type { FeedFilters, RepoItem } from './types';
 
@@ -114,13 +114,19 @@ function renderAccountBtn(): void {
     accountBtn.append(img, name);
   } else {
     accountBtn.classList.remove('logged-in');
-    accountBtn.title = 'GitHub 登录，开启云同步';
-    accountBtn.textContent = '登录';
+    if (IS_STATIC_MIRROR) {
+      accountBtn.title = '静态镜像不支持登录，请使用在线版';
+      accountBtn.textContent = '本地模式';
+    } else {
+      accountBtn.title = 'GitHub 登录，开启云同步';
+      accountBtn.textContent = '登录';
+    }
   }
 }
 
 accountBtn.addEventListener('click', () => {
   if (isLoggedIn()) switchPane('settings');
+  else if (IS_STATIC_MIRROR) toast('此页面是静态镜像（仅本地模式），请使用在线版登录');
   else location.href = githubLoginUrl();
 });
 onAuthChange(renderAccountBtn);

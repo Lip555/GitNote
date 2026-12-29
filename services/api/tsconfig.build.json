@@ -1,0 +1,11 @@
+{
+  // 生产构建：编译成 Node20 可直接运行的 JS（rewrite 把 ./x.ts 改写为 ./x.js）
+  // rootDir 取仓库根：sync.ts 的 @gitnote/core 类型导入（编译后擦除）需一并纳入程序
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "../..",
+    "outDir": "dist"
+  }
+}

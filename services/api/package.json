@@ -6,6 +6,7 @@
   "description": "GitNote 后端：GitHub OAuth、跨端同步、GitHub 限额代理（Node20 云函数骨架，本地可跑）",
   "scripts": {
     "dev": "node src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

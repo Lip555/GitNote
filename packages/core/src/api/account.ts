@@ -23,6 +23,9 @@ interface AuthRow {
 
 const AUTH_KEY = 'auth';
 
+/** GitHub Pages 静态镜像无后端：登录与云同步只在同源部署的在线版可用 */
+export const IS_STATIC_MIRROR = location.host.endsWith('github.io');
+
 let auth: AuthRow | null = null;
 const authListeners = new Set<() => void>();
 
