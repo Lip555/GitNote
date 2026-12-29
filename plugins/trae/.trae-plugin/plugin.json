@@ -1,0 +1,39 @@
+{
+  "name": "gitnote",
+  "version": "0.1.0",
+  "description": "在 TRAE 内置预览中打开 GitNote，发现、收藏 GitHub 开源项目并记录试用。",
+  "author": {
+    "name": "lip520"
+  },
+  "keywords": [
+    "github",
+    "open-source",
+    "trylist",
+    "gitnote"
+  ],
+  "i18n": {
+    "display_name": {
+      "en": "GitNote",
+      "zh-cn": "GitNote"
+    },
+    "description": {
+      "en": "Open GitNote in TRAE's built-in preview to discover and collect GitHub open-source projects and log your trials.",
+      "zh-cn": "在 TRAE 内置预览中打开 GitNote，发现、收藏 GitHub 开源项目并记录试用。"
+    }
+  },
+  "interface": {
+    "displayName": "GitNote",
+    "shortDescription": "发现开源项目，记录试用",
+    "longDescription": "GitNote 是一个 Git 版「小红书」：双列瀑布流刷 GitHub 开源项目，加入待试用清单、记录真实试用结果，并可导出推荐脚本。本插件让 TRAE 直接打开 GitNote 页面，配合用户找项目、记试用。",
+    "developerName": "lip520",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Interactive"
+    ],
+    "brandColor": "#FF2442",
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  },
+  "skills": "./skills/"
+}

@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T15:32:16+08:00",
+  "title": "Design System: GitNote",
+  "extensions": {
+    "colorMeta": {
+      "surface": { "role": "neutral", "displayName": "浅灰地", "canonical": "#F5F5F7", "tonalRamp": ["#0b0b0b", "#252526", "#424243", "#616163", "#828284", "#a5a5a6", "#c9c9ca", "#eeeeef"] },
+      "card": { "role": "neutral", "displayName": "卡面白", "canonical": "#FFFFFF", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"] },
+      "surface-muted": { "role": "neutral", "displayName": "灰槽底", "canonical": "#ECECEF", "tonalRamp": ["#0b0b0b", "#252526", "#424244", "#616163", "#828285", "#a5a5a7", "#c9c9ca", "#eeeeef"] },
+      "text": { "role": "neutral", "displayName": "墨黑字", "canonical": "#212128", "tonalRamp": ["#0b0b0c", "#252528", "#414148", "#606068", "#81818a", "#a4a4ac", "#c8c8ce", "#eeeef0"] },
+      "text-muted": { "role": "neutral", "displayName": "灰次字", "canonical": "#6A6B73", "tonalRamp": ["#0b0b0c", "#242528", "#414147", "#606168", "#81828a", "#a3a4ac", "#c8c9cd", "#eeeef0"] },
+      "border": { "role": "neutral", "displayName": "淡墨描边", "canonical": "rgba(33, 33, 40, 0.10)", "tonalRamp": ["#16161a", "#2b2b31", "#45454c", "#63636b", "#84848c", "#a7a7ae", "#cbcbd1", "#efeff1"] },
+      "brand": { "role": "primary", "displayName": "玫红", "canonical": "#FF2848", "tonalRamp": ["#1a0304", "#530005", "#8f0007", "#c5001b", "#ef163e", "#ff666d", "#ffa6a5", "#ffe4e2"] },
+      "brand-strong": { "role": "primary", "displayName": "深玫红", "canonical": "#E01B3D", "tonalRamp": ["#190405", "#500008", "#8a0010", "#be0025", "#e82e46", "#ff6d73", "#ffa9a8", "#ffe5e3"] },
+      "brand-strong-hover": { "role": "primary", "displayName": "深玫红-hover", "canonical": "#C4162F", "tonalRamp": ["#180505", "#4d000a", "#840013", "#b70327", "#e03f48", "#fc7574", "#ffada9", "#ffe6e3"] },
+      "brand-soft": { "role": "primary", "displayName": "浅粉底", "canonical": "#FFF0F2", "tonalRamp": ["#0c0b0b", "#292324", "#493f40", "#6a5e5f", "#8c7f80", "#ada2a3", "#cfc7c8", "#f0eeee"] },
+      "brand-text": { "role": "primary", "displayName": "玫红字", "canonical": "#D81B44", "tonalRamp": ["#180406", "#4f000e", "#87001b", "#bb0030", "#e53350", "#ff6f7b", "#ffaaad", "#ffe5e5"] },
+      "pill-dark": { "role": "neutral", "displayName": "深胶囊", "canonical": "#202027", "tonalRamp": ["#0b0b0c", "#252528", "#414148", "#606068", "#81818a", "#a4a4ac", "#c8c8ce", "#eeeef0"] },
+      "pill-dark-text": { "role": "neutral", "displayName": "胶囊白字", "canonical": "#FFFFFF", "tonalRamp": ["#0b0b0b", "#252525", "#424242", "#616161", "#828282", "#a5a5a5", "#c9c9c9", "#eeeeee"] },
+      "ok-soft": { "role": "semantic", "displayName": "成功浅底", "canonical": "#E8F6EE", "tonalRamp": ["#0a0c0b", "#212723", "#3b453f", "#59655e", "#79867f", "#9da8a2", "#c4cbc7", "#edefee"] },
+      "ok-text": { "role": "semantic", "displayName": "成功绿字", "canonical": "#0E7A45", "tonalRamp": ["#040e07", "#002e16", "#005128", "#087441", "#3b9761", "#6fb889", "#a8d6b6", "#e4f3e8"] },
+      "warn-soft": { "role": "semantic", "displayName": "提醒浅底", "canonical": "#FFF4E0", "tonalRamp": ["#0c0b09", "#29241d", "#484134", "#69604f", "#8b8170", "#aca495", "#cec8be", "#f0eeeb"] },
+      "warn-text": { "role": "semantic", "displayName": "琥珀字", "canonical": "#A26806", "tonalRamp": ["#110a03", "#381e00", "#623600", "#8a5300", "#ae7522", "#cc9a5d", "#e4c39c", "#f8ecdf"] },
+      "danger-soft": { "role": "semantic", "displayName": "危险浅底", "canonical": "#FDEBE9", "tonalRamp": ["#0d0b0a", "#2a2322", "#4a3f3e", "#6c5d5c", "#8e7e7c", "#afa1a0", "#d0c7c6", "#f1eded"] },
+      "danger-text": { "role": "semantic", "displayName": "危险红字", "canonical": "#D2352B", "tonalRamp": ["#170504", "#4c0202", "#830000", "#b51512", "#dd4539", "#f97969", "#ffafa2", "#ffe6e1"] },
+      "star": { "role": "semantic", "displayName": "星金", "canonical": "#EFAA17", "tonalRamp": ["#120901", "#3b1d00", "#663400", "#8f5100", "#b47300", "#d19a35", "#e8c389", "#f9edda"] },
+      "cover-mist": { "role": "cover", "displayName": "封面·雾灰", "canonical": "#F1F1F4", "tonalRamp": ["#0b0b0b", "#252526", "#424244", "#616163", "#828285", "#a5a5a7", "#c9c9ca", "#eeeeef"] },
+      "cover-blush": { "role": "cover", "displayName": "封面·浅绯", "canonical": "#FDEFF1", "tonalRamp": ["#0c0b0b", "#292324", "#483f41", "#695e60", "#8b7f81", "#ada2a3", "#cec7c8", "#f0eeee"] },
+      "cover-cream": { "role": "cover", "displayName": "封面·奶油", "canonical": "#FFF4E4", "tonalRamp": ["#0c0b09", "#29241e", "#484136", "#696052", "#8a8173", "#aca498", "#cec8c0", "#f0eeeb"] },
+      "cover-sky": { "role": "cover", "displayName": "封面·晴蓝", "canonical": "#EAF2FB", "tonalRamp": ["#0a0b0c", "#222529", "#3d4348", "#5b6269", "#7c838b", "#a0a6ad", "#c5cace", "#edeff0"] },
+      "cover-mint": { "role": "cover", "displayName": "封面·薄荷", "canonical": "#EAF6EF", "tonalRamp": ["#0a0b0b", "#222624", "#3c4440", "#5a645e", "#7b857f", "#9ea8a2", "#c5cbc7", "#edefee"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "封面短名大字（26px/600/-0.02em），单行省略号截断，82% 不透明度。" },
+      "headline": { "displayName": "Headline", "purpose": "详情浮层标题（20px/600）与 Logo（20px/600/-0.01em）。" },
+      "title": { "displayName": "Title", "purpose": "卡片标题与行卡标题（16px/600/22px，行卡 15px 变体）。" },
+      "body": { "displayName": "Body", "purpose": "全局正文基线（15px/400/22px），按钮与输入继承。" },
+      "caption": { "displayName": "Caption", "purpose": "卡片简介（2 行截断）、说明文字、AI 摘要正文（13px/20px）。" },
+      "label": { "displayName": "Label", "purpose": "徽章、信号条、封面标签/星徽、统计标签、计数（12px，数字用 tabular-nums）。" }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgba(33, 33, 40, 0.05), 0 12px 28px -18px rgba(33, 33, 40, 0.18)", "purpose": "一切静止面板的卡面软影：卡片、行卡、统计块、设置卡、顶栏。" },
+      { "name": "card-hover", "value": "0 2px 4px rgba(33, 33, 40, 0.06), 0 20px 40px -18px rgba(33, 33, 40, 0.26)", "purpose": "卡片 hover 抬影，配合 translateY(-2px) 轻抬，0.24s 缓动。" },
+      { "name": "pop", "value": "0 24px 64px -24px rgba(33, 33, 40, 0.32)", "purpose": "浮层投影：弹窗、详情浮层、Toast——系统内最大投影，只给浮起的东西。" }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "全系统唯一缓动：状态切换、卡片悬停、弹窗与 toast 入场。" },
+      { "name": "duration-state", "value": "0.18s", "purpose": "按钮/Tab/输入的状态过渡（背景、字色、描边、transform）。" },
+      { "name": "duration-card", "value": "0.24s", "purpose": "卡片 hover 轻抬（transform + box-shadow）。" },
+      { "name": "duration-pop", "value": "0.26s", "purpose": "弹窗/详情浮层 pop-in（自 translateY(12px) scale(0.985) 弹入）。" },
+      { "name": "duration-toast", "value": "0.28s", "purpose": "toast-in 上滑入场（自下方 10px，含淡入）。" }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px", "purpose": "唯一断点：瀑布流降单列、行卡/表单纵排、浮层内距收缩。" }
+    ],
+    "darkOverrides": {
+      "surface": "#17181C",
+      "card": "#202127",
+      "surface-muted": "#2A2B31",
+      "text": "#ECECEF",
+      "text-muted": "#9A9BA3",
+      "border": "rgba(236, 236, 239, 0.12)",
+      "brand": "#FF5C74",
+      "brand-soft": "#3A1A24",
+      "brand-text": "#FF8598",
+      "pill-dark": "#ECECEF",
+      "pill-dark-text": "#17181C",
+      "ok-soft": "#12291C",
+      "ok-text": "#6FDCA4",
+      "warn-soft": "#2E2312",
+      "warn-text": "#E8B25C",
+      "danger-soft": "#331612",
+      "danger-text": "#FF8D80",
+      "star": "#E8B25C",
+      "cover-mist": "#26272D",
+      "cover-blush": "#33222A",
+      "cover-cream": "#322A1E",
+      "cover-sky": "#1F2833",
+      "cover-mint": "#1F2B24",
+      "_note": "brand-strong / brand-strong-hover 保持 #E01B3D / #C4162F 不变，未列入。整套翻转实现在 src/styles.css 的 @media (prefers-color-scheme: dark)。"
+    }
+  },
+  "components": [
+    {
+      "name": "主行动按钮 Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "深玫红填充白字胶囊；每屏/每卡唯一，永远排在行动区首位（如「加入待试用」）。",
+      "html": "<button class=\"ds-btn ds-btn-primary\">加入待试用</button>",
+      "css": ".ds-btn { font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border-radius: 999px; padding: 6px 15px; cursor: pointer; white-space: nowrap; transition: background 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), border-color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-primary { background: #E01B3D; color: #fff; border: 1px solid transparent; font-weight: 500; } .ds-btn-primary:hover { background: #C4162F; color: #fff; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid #E01B3D; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.55; cursor: default; transform: none; }"
+    },
+    {
+      "name": "次按钮 Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "白底细边胶囊；hover 边框转玫红、字转玫红字。用于收藏/复制命令等次级行动。",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">收藏</button>",
+      "css": ".ds-btn { font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border-radius: 999px; padding: 6px 15px; cursor: pointer; white-space: nowrap; transition: background 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), border-color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-secondary { background: var(--card, #FFFFFF); color: var(--text, #212128); border: 1px solid var(--border, rgba(33, 33, 40, 0.10)); } .ds-btn-secondary:hover { border-color: var(--brand, #FF2848); color: var(--brand-text, #D81B44); } .ds-btn-secondary:active { transform: scale(0.97); } .ds-btn-secondary:focus-visible { outline: 2px solid #E01B3D; outline-offset: 2px; }"
+    },
+    {
+      "name": "弱化危险按钮 Ghost Danger Button",
+      "kind": "button",
+      "refersTo": "button-ghost-danger",
+      "description": "无边框灰字胶囊，hover 才转危险红字——危险永远弱化呈现，不用红填充。用于「不感兴趣/删除」。",
+      "html": "<button class=\"ds-btn ds-btn-ghost-danger\">不感兴趣</button>",
+      "css": ".ds-btn { font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border-radius: 999px; padding: 6px 15px; cursor: pointer; white-space: nowrap; transition: color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-btn-ghost-danger { background: none; border: 1px solid transparent; color: var(--text-muted, #6A6B73); } .ds-btn-ghost-danger:hover { color: var(--danger-text, #D2352B); border-color: transparent; } .ds-btn-ghost-danger:active { transform: scale(0.97); } .ds-btn-ghost-danger:focus-visible { outline: 2px solid #E01B3D; outline-offset: 2px; }"
+    },
+    {
+      "name": "搜索框 Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "胶囊输入：灰槽底、placeholder 灰次字；focus 时描边转玫红、底转白（不发光晕）。",
+      "html": "<input class=\"ds-input-search\" type=\"search\" placeholder=\"搜索开源项目（按 / 聚焦）\">",
+      "css": ".ds-input-search { width: 100%; font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; padding: 9px 16px; border: 1px solid transparent; border-radius: 999px; background: var(--surface-muted, #ECECEF); color: var(--text, #212128); outline: none; transition: border-color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), background 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-input-search::placeholder { color: var(--text-muted, #6A6B73); } .ds-input-search:focus { border-color: var(--brand, #FF2848); background: var(--card, #FFFFFF); }"
+    },
+    {
+      "name": "胶囊 Tab（双激活态）Pill Tabs",
+      "kind": "nav",
+      "refersTo": "nav-pill-active",
+      "description": "一切 Tab/分段选择皆胶囊。主导航激活=浅粉底玫红字；视图 Tab/分段激活=深胶囊白字。hover 只转字色。",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab--nav-active\">发现</button><button class=\"ds-tab ds-tab--dark-active\">最新</button><button class=\"ds-tab\">我关注的标签</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 8px; flex-wrap: wrap; } .ds-tab { font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border: none; background: none; color: var(--text-muted, #6A6B73); padding: 6px 16px; border-radius: 999px; cursor: pointer; transition: background 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), color 0.18s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } .ds-tab:hover { color: var(--text, #212128); } .ds-tab--nav-active { background: var(--brand-soft, #FFF0F2); color: var(--brand-text, #D81B44); font-weight: 500; } .ds-tab--dark-active { background: var(--pill-dark, #202027); color: var(--pill-dark-text, #FFFFFF); font-weight: 500; } .ds-tab:focus-visible { outline: 2px solid #E01B3D; outline-offset: 2px; }"
+    },
+    {
+      "name": "瀑布流卡片 Feed Card（签名组件）",
+      "kind": "card",
+      "refersTo": "feed-card",
+      "description": "xiaogit 卡片语言：封面（作者名胶囊标签 + 玫红星标徽章 + 短名大字）+ 标题 + 两行简介 + 信号条 + 行动按钮行。hover 轻抬 -2px + 抬影。封面底色按 id%5 稳定映射（此处示例为 cover-blush #FDEFF1），高度 186/150/118px 三档按 id%3 映射。",
+      "html": "<article class=\"ds-card\"><div class=\"ds-cover\"><span class=\"ds-cover-label\">vercel</span><span class=\"ds-cover-stars\">★ 1.2k</span><span class=\"ds-cover-name\">next.js</span></div><h3 class=\"ds-card-title\"><a href=\"#\">vercel/next.js</a></h3><p class=\"ds-card-desc\">React 框架，支持服务端渲染与静态站点生成。</p><div class=\"ds-card-sig\"><span>TypeScript</span><span>MIT</span><span>3 天前更新</span></div><div class=\"ds-card-actions\"><button class=\"ds-btn ds-btn-primary\">加入待试用</button><button class=\"ds-btn ds-btn-secondary\">收藏</button><button class=\"ds-btn ds-btn-secondary\">复制命令</button><button class=\"ds-btn ds-btn-ghost-danger\">不感兴趣</button></div></article>",
+      "css": ".ds-card { width: 320px; background: var(--card, #FFFFFF); border-radius: 17px; overflow: hidden; box-shadow: 0 1px 2px rgba(33, 33, 40, 0.05), 0 12px 28px -18px rgba(33, 33, 40, 0.18); transition: transform 0.24s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow 0.24s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; } .ds-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(33, 33, 40, 0.06), 0 20px 40px -18px rgba(33, 33, 40, 0.26); } .ds-cover { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #FDEFF1; } .ds-cover-name { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; color: var(--text, #212128); opacity: 0.82; max-width: 78%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-cover-label { position: absolute; top: 10px; left: 10px; max-width: 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(255, 255, 255, 0.92); color: #212128; font-size: 12px; padding: 3px 10px; border-radius: 999px; } .ds-cover-stars { position: absolute; top: 10px; right: 10px; background: #E01B3D; color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; padding: 3px 10px; border-radius: 999px; } .ds-card-title { margin: 12px 14px 4px; font-size: 16px; font-weight: 600; line-height: 22px; } .ds-card-title a { color: var(--text, #212128); text-decoration: none; } .ds-card-title a:hover { color: var(--brand-text, #D81B44); } .ds-card-desc { margin: 0 14px; color: var(--text-muted, #6A6B73); font-size: 13px; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .ds-card-sig { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 14px 0; font-size: 12px; color: var(--text-muted, #6A6B73); } .ds-card-sig span + span::before { content: \"·\"; margin-right: 4px; opacity: 0.55; } .ds-card-actions { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px 14px; } .ds-card-actions .ds-btn { padding: 5px 13px; font-size: 13.5px; }"
+    },
+    {
+      "name": "状态徽章 Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "12px 胶囊徽章；语义状态按「浅底深字」三对上色（示例为试用中=warn）。",
+      "html": "<span class=\"ds-badge\">待试用</span> <span class=\"ds-badge ds-badge--warn\">试用中</span> <span class=\"ds-badge ds-badge--ok\">已完成</span> <span class=\"ds-badge ds-badge--danger\">已放弃</span>",
+      "css": ".ds-badge { display: inline-block; font: 400 12px/1.5 \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border-radius: 999px; padding: 2px 11px; color: var(--text-muted, #6A6B73); background: var(--surface-muted, #ECECEF); } .ds-badge--ok { background: var(--ok-soft, #E8F6EE); color: var(--ok-text, #0E7A45); } .ds-badge--warn { background: var(--warn-soft, #FFF4E0); color: var(--warn-text, #A26806); } .ds-badge--danger { background: var(--danger-soft, #FDEBE9); color: var(--danger-text, #D2352B); }"
+    },
+    {
+      "name": "弹窗 Modal",
+      "kind": "custom",
+      "refersTo": "modal",
+      "description": "白面 17px 圆角 + 浮层投影 + pop-in 弹入（0.26s）；遮罩半透明墨色 45%。",
+      "html": "<div class=\"ds-modal-mask\"><div class=\"ds-modal\" role=\"dialog\"><div class=\"ds-modal-head\"><h2>试用记录</h2><button class=\"ds-modal-x\" aria-label=\"关闭\">×</button></div><p class=\"ds-modal-text\">弹窗内容区：字段内距 14px、表单输入 12px 圆角灰槽底。</p><div class=\"ds-modal-foot\"><button class=\"ds-btn ds-btn-secondary\">取消</button><button class=\"ds-btn ds-btn-primary\">保存记录</button></div></div></div>",
+      "css": ".ds-modal-mask { display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(33, 33, 40, 0.45); } .ds-modal { width: 420px; max-width: 100%; background: var(--card, #FFFFFF); color: var(--text, #212128); border-radius: 17px; padding: 22px 24px; box-shadow: 0 24px 64px -24px rgba(33, 33, 40, 0.32); font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; animation: ds-pop-in 0.26s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } @keyframes ds-pop-in { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } } .ds-modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; } .ds-modal-head h2 { margin: 0; font-size: 17px; font-weight: 600; } .ds-modal-x { border: none; background: none; font-size: 22px; line-height: 1; color: var(--text-muted, #6A6B73); cursor: pointer; } .ds-modal-x:hover { color: var(--text, #212128); } .ds-modal-text { font-size: 13px; line-height: 20px; color: var(--text-muted, #6A6B73); } .ds-modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; } .ds-btn { font: 400 15px/22px \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; border-radius: 999px; padding: 6px 15px; cursor: pointer; border: 1px solid transparent; } .ds-btn-secondary { background: var(--card, #FFFFFF); color: var(--text, #212128); border-color: var(--border, rgba(33, 33, 40, 0.10)); } .ds-btn-primary { background: #E01B3D; color: #fff; font-weight: 500; }"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "深胶囊白字、底部居中、toast-in 上滑（0.28s）；浮层投影。操作反馈的唯一出口。",
+      "html": "<div class=\"ds-toast\">已复制克隆命令</div>",
+      "css": ".ds-toast { display: inline-block; background: var(--pill-dark, #202027); color: var(--pill-dark-text, #FFFFFF); border-radius: 999px; padding: 9px 18px; font: 400 13.5px/1.5 \"SF Pro Text\", \"PingFang SC\", system-ui, sans-serif; box-shadow: 0 24px 64px -24px rgba(33, 33, 40, 0.32); animation: ds-toast-in 0.28s var(--ease, cubic-bezier(0.22, 1, 0.36, 1)); } @keyframes ds-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "「纸灰展厅里的玫红行动卡」",
+    "overview": "GitNote 的视觉世界是一间浅灰纸感的展厅：浅灰地（{colors.surface}）托起一张张白色大圆角卡片，玫红是全系统唯一被允许高声说话的颜色。它承接「像刷小红书一样刷开源项目」的内容愉悦感，但每张卡片都不是划走即忘的内容——封面右上角的星标徽章、行动区首位的玫红「加入待试用」按钮，都在把「刷到」推向「用起来、记下来」的落地闭环。卡片既是内容，也是行动入口。\n\n密度上系统刻意克制：卡片只承载标题、两行简介、信号条与四个行动按钮，其余交给详情浮层；小件（按钮、标签、徽章、筛选、搜索框、命令条、Toast）一律胶囊化，深度只由软阴影和悬停轻抬表达，没有描边卡片、没有硬投影。封面用 5 种稳定 pastel 底色 × 3 档高度制造瀑布流的节奏与记忆点，同一项目永远得到同一张封面。\n\n已确认的拒绝：拒绝 GitHub 结果页式的无性格灰列表；拒绝只换色不换质感的换皮；旧世界绿色 #0FDC78 工具风整体退场，系统内不再存在任何绿色强调。暗色模式不是另一套设计，而是同一套令牌在 prefers-color-scheme: dark 下的整体翻转。",
+    "keyCharacteristics": [
+      "浅灰地 + 白色 17px 圆角卡片 + 软阴影的三层底面关系，内容移除后仍可由「浅灰地 + 白圆角卡 + 玫红点」识别",
+      "玫红家族唯一强调：深玫红填充主行动、玫红描边/条形/焦点、浅粉底激活、玫红字点睛",
+      "一切小件胶囊化（999px）：按钮 / 标签 / 徽章 / 筛选 / 搜索 / 命令条 / Toast",
+      "双激活态胶囊：浅粉底玫红字（主导航）与深胶囊白字（视图 Tab / 分段选择）",
+      "xiaogit 卡片语言：封面 = 作者名胶囊标签 + 玫红星标徽章 + 短名大字（5 pastel × 3 高度稳定映射）",
+      "交互语法：hover 卡片轻抬、弹窗 pop-in、toast 上滑，统一缓动 cubic-bezier(0.22, 1, 0.36, 1)"
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "玫红家族只出现在主行动、品牌点、激活态与焦点上；任何一屏玫红面积 ≤10%，稀缺即辨识度。", "section": "colors" },
+      { "name": "The Two-Gray Rule", "body": "正文只有两档灰（#212128 / #6A6B73）；不允许第三档「正文灰」稀释层级，#ECECEF 只做底不做字。", "section": "colors" },
+      { "name": "The Soft-Bg-Dark-Text Rule", "body": "语义色必须成对出现：-soft 浅底 + -text 深字；禁止用 soft 做文字，也禁止用 text 做大面积底。", "section": "colors" },
+      { "name": "The Theme-Flip Rule", "body": "暗色不是新配色：组件只引用 var() 令牌，靠 @media (prefers-color-scheme: dark) 整套翻转；不为暗色手写第二套组件样式。", "section": "colors" },
+      { "name": "The One Family Rule", "body": "只用 SF Pro Text / PingFang SC 一族；不引入衬线体或第二无衬线做展示字，展示层级由 26px 封面大字承担。", "section": "typography" },
+      { "name": "The Three-Weight Rule", "body": "字重只用 400 / 500 / 600（500 仅用于激活态与 CTA）；不出现 300、700+。", "section": "typography" },
+      { "name": "The Single-Breakpoint Rule", "body": "响应式只认 640px 一个断点：瀑布流降单列、行卡纵向堆叠、表单双列降单列、统计网格降单列、浮层内距收缩到 12/16px；不为中间尺寸发明新布局。", "section": "layout" },
+      { "name": "The Lifted-On-Touch Rule", "body": "静止面只有卡面软影一档；影深变化只由交互触发（hover 轻抬 -2px + 抬影，弹窗 pop-in 用浮层投影），不允许静态堆叠多层阴影制造纵深。", "section": "elevation" },
+      { "name": "The Three-Radius Rule", "body": "圆角只有 12 / 17 / 999 三档；新组件从三档中选，不发明中间值（README 正文内件 6px 为既有内容特例，不外溢）。", "section": "shapes" },
+      { "name": "The Pill Rule", "body": "一切小件胶囊化：凡是「可点、可选、可标注」的元素都用 999px，胶囊是系统的触觉签名。", "section": "shapes" },
+      { "name": "The Action-Inline Rule", "body": "每张卡片自带行动按钮行，主行动（玫红填充）永远在首位；不做「看完就划走」的纯内容卡——卡片的职责是把浏览推进为行动。", "section": "components" }
+    ],
+    "dos": [
+      "主行动一律深玫红填充白字胶囊（#E01B3D），hover 加深至 #C4162F（白字 5.99:1）；每屏/每卡只保留一个玫红填充按钮。",
+      "激活态分两套胶囊各司其职：导航=浅粉底玫红字（#FFF0F2 / #D81B44），内容 Tab/分段=深胶囊白字（#202027 / #FFFFFF）。",
+      "语义状态成对用浅底深字（ok / warn / danger 三对），徽章 12px 胶囊呈现。",
+      "交互统一缓动 cubic-bezier(0.22, 1, 0.36, 1)：状态切换 0.18s、卡片悬停 0.24s、弹窗 pop-in 0.26s、toast 上滑 0.28s。",
+      "数字信息（星数、统计、计数）用 tabular-nums；焦点环 2px 玫红 + 2px offset。",
+      "封面底色/高度按项目 id 稳定映射（5 pastel × 3 档），同一项目永远同一张封面。"
+    ],
+    "donts": [
+      "使用旧世界绿色（#0FDC78 及任何工具风绿色强调）——已整体退场，系统内不设绿色。",
+      "给卡片加描边或硬投影/彩色投影；深度只靠软阴影与悬停轻抬。",
+      "把玫红铺成大面积背景或用于长正文；它只做主行动与点睛。",
+      "引入第三档正文灰、第二字族或 400/500/600 之外的字重。",
+      "圆角离开 12 / 17 / 999 三档（README 正文内件 6px 为既有特例，不外溢到产品 UI）。",
+      "为暗色手写第二套组件样式或沿用亮色硬编码色值；翻转 @media (prefers-color-scheme: dark) 令牌即可（封面标签半透明白胶囊为既有双主题例外）。"
+    ]
+  }
+}

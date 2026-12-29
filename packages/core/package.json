@@ -1,0 +1,10 @@
+{
+  "name": "@gitnote/core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GitNote 核心业务层：平台无关，经 setHttp/setStorage 适配器接入各端",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

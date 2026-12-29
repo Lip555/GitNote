@@ -1,0 +1,25 @@
+{
+  "name": "gitnote-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GitNote · 发现开源项目，并把它真的用起来、记下来",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @gitnote/web",
+    "build": "npm run typecheck -w @gitnote/core && npm run build -w @gitnote/web",
+    "preview": "npm run preview -w @gitnote/web",
+    "api": "npm run dev -w @gitnote/api",
+    "pack": "npm run build && node scripts/pack-plugins.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}

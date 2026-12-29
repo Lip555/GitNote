@@ -1,0 +1,15 @@
+{
+  "name": "@gitnote/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GitNote 后端：GitHub OAuth、跨端同步、GitHub 限额代理（Node20 云函数骨架，本地可跑）",
+  "scripts": {
+    "dev": "node src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.6.3"
+  }
+}

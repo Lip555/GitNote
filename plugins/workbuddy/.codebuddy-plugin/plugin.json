@@ -1,0 +1,12 @@
+{
+  "name": "gitnote",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "在 WorkBuddy 内置预览中打开 GitNote，发现、收藏 GitHub 开源项目并记录试用。",
+  "author": {
+    "name": "lip520"
+  },
+  "skills": [
+    "./skills/gitnote"
+  ]
+}

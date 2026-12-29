@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GitNote · 像刷小红书一样发现值得用的开源项目" />
+  <title>GitNote · 发现开源项目</title>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1 class="logo">GitNote<span class="logo-dot">·</span><span class="logo-sub">小Git书</span></h1>
+      <nav class="mainnav" id="mainnav">
+        <button class="main-tab active" data-pane="discover">发现</button>
+        <button class="main-tab" data-pane="mine">我的</button>
+        <button class="main-tab" data-pane="settings">设置</button>
+      </nav>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索项目，# 加话题（按 / 聚焦）" autocomplete="off" />
+      </div>
+      <button id="btn-account" class="account-btn" type="button">登录</button>
+    </header>
+
+    <section id="pane-discover">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-view="discover">发现</button>
+        <button class="tab" data-view="latest">最新</button>
+        <button class="tab" data-view="rank">榜单</button>
+        <button class="btn cta" id="btn-batch">换一批</button>
+      </nav>
+
+      <div class="groups" id="groups" role="tablist" aria-label="内容大类"></div>
+
+      <div class="tags-row">
+        <div class="tags" id="tags"></div>
+      </div>
+
+      <div class="filters" id="filters">
+        <select id="f-language" aria-label="语言">
+          <option value="">语言</option>
+          <option>TypeScript</option>
+          <option>JavaScript</option>
+          <option>Python</option>
+          <option>Go</option>
+          <option>Rust</option>
+          <option>Java</option>
+          <option>C++</option>
+        </select>
+        <select id="f-updated" aria-label="更新时间">
+          <option value="0">不限更新</option>
+          <option value="7">近 7 天更新</option>
+          <option value="30" selected>近 30 天更新</option>
+          <option value="90">近 90 天更新</option>
+        </select>
+        <select id="f-stars" aria-label="最低 Star">
+          <option value="0">不限 Star</option>
+          <option value="100">Star ≥ 100</option>
+          <option value="500" selected>Star ≥ 500</option>
+          <option value="5000">Star ≥ 5k</option>
+        </select>
+        <select id="f-license" aria-label="许可证">
+          <option value="">许可证</option>
+          <option value="mit">MIT</option>
+          <option value="apache-2.0">Apache-2.0</option>
+          <option value="bsd-3-clause">BSD-3-Clause</option>
+          <option value="agpl-3.0">AGPL-3.0</option>
+        </select>
+      </div>
+
+      <div class="notice hidden" id="notice"></div>
+
+      <div class="empty hidden" id="empty">
+        <h3>这个标签还没有内容</h3>
+        <p>试试放宽 Star 与更新时间，或换一个标签</p>
+      </div>
+      <p class="count-line" id="count"></p>
+
+      <main class="feed" id="feed"></main>
+
+      <section id="rank-view" class="hidden"></section>
+    </section>
+
+    <section id="pane-mine" class="hidden"></section>
+
+    <section id="pane-settings" class="hidden"></section>
+
+    <footer class="footer">
+      <span>数据来自 GitHub · 全部数据保存在本机 · 预置快照为编辑精选</span>
+    </footer>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

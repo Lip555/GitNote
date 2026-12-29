@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GitNote · 像刷小红书一样发现值得用的开源项目" />
+  <title>GitNote · 发现开源项目</title>
+  <script type="module" crossorigin>(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const s of document.querySelectorAll('link[rel="modulepreload"]'))a(s);new MutationObserver(s=>{for(const o of s)if(o.type==="childList")for(const r of o.addedNodes)r.tagName==="LINK"&&r.rel==="modulepreload"&&a(r)}).observe(document,{childList:!0,subtree:!0});function n(s){const o={};return s.integrity&&(o.integrity=s.integrity),s.referrerPolicy&&(o.referrerPolicy=s.referrerPolicy),s.crossOrigin==="use-credentials"?o.credentials="include":s.crossOrigin==="anonymous"?o.credentials="omit":o.credentials="same-origin",o}function a(s){if(s.ep)return;s.ep=!0;const o=n(s);fetch(s.href,o)}})();const ae="gitnote",se=3,p={cache:"cache",collections:"collections",trylist:"trylist",trylog:"trylog",blocks:"blocks",settings:"settings",activity:"activity"};let z=null;function ht(){return z||(z=new Promise((t,e)=>{const n=indexedDB.open(ae,se);n.onupgradeneeded=()=>{const a=n.result;a.objectStoreNames.contains(p.cache)&&a.deleteObjectStore(p.cache),a.createObjectStore(p.cache,{keyPath:"__key"});for(const s of[p.collections,p.trylist,p.trylog,p.blocks,p.settings,p.activity])a.objectStoreNames.contains(s)||a.createObjectStore(s,{keyPath:"__key"})},n.onsuccess=()=>t(n.result),n.onerror=()=>e(n.error)}),z)}async function V(t,e,n){const a=await ht();return new Promise((s,o)=>{const r=a.transaction(t,e),c=n(r.objectStore(t));c.onsuccess=()=>s(c.result),c.onerror=()=>o(c.error)})}async function Q(t,e){try{return await V(t,"readonly",n=>n.get(e))}catch{return}}async function I(t){try{return await V(t,"readonly",e=>e.getAll())}catch{return[]}}async function $(t,e,n){try{await V(t,"readwrite",a=>a.put({...n,__key:e}))}catch{}}async function ft(t,e){try{await V(t,"readwrite",n=>n.delete(e))}catch{}}async function oe(){const t=await ht();await Promise.all(Object.values(p).map(e=>new Promise(n=>{const s=t.transaction(e,"readwrite").objectStore(e).clear();s.onsuccess=()=>n(),s.onerror=()=>n()})))}const re=Object.freeze(Object.defineProperty({__proto__:null,STORES:p,clearAllData:oe,dbDel:ft,dbGet:Q,dbGetAll:I,dbPut:$,getDb:ht},Symbol.toStringTag,{value:"Module"})),ce="https://api.github.com/search/repositories",F=600*1e3;class H extends Error{constructor(){super("GitHub API 限额已用尽"),this.name="RateLimitError"}}const rt=new Map;async function ie(t){const e=rt.get(t);if(e&&Date.now()-e.at<F)return e.value;const n=await Q(p.cache,t);return n&&Date.now()-n.at<F?(rt.set(t,{at:n.at,value:n.value}),n.value):null}async function le(t,e){const n={at:Date.now(),value:e};rt.set(t,n),await $(p.cache,t,n)}function de(t){const e=[];if(t.language&&e.push(`language:${t.language}`),t.topic&&e.push(`topic:${t.topic}`),t.updatedDays>0){const n=new Date(Date.now()-t.updatedDays*864e5).toISOString().slice(0,10);e.push(`pushed:>=${n}`)}return t.minStars>0&&e.push(`stars:>=${t.minStars}`),t.license&&e.push(`license:${t.license}`),e.join(" ")}function ue(t){const e=t.license?.spdx_id;return{id:t.id,full_name:t.full_name,desc:t.description??"",html_url:t.html_url,topics:t.topics??[],stars:t.stargazers_count,language:t.language??"",license:e&&e!=="NOASSERTION"?e:"",pushed_at:t.pushed_at,cover_url:"",source:"github"}}async function pe(t,e){const n=`search:${t}:${e}`,a=await ie(n);if(a)return a;const s=`${ce}?q=${encodeURIComponent(t)}&sort=stars&order=desc&per_page=24&page=${e}`,o=await fetch(s,{headers:{Accept:"application/vnd.github+json"}});if(o.status===403||o.status===429)throw new H;if(!o.ok)throw new Error(`GitHub API ${o.status}`);const c=(await o.json()).items.map(ue);return await le(n,c),c}const ct=new Map;async function Ot(t){const e=ct.get(t);if(e&&Date.now()-e.at<F)return e.value;const n=await Q(p.cache,t);return n&&Date.now()-n.at<F?(ct.set(t,{at:n.at,value:n.value}),n.value):null}async function K(t,e){const n={at:Date.now(),value:e};ct.set(t,n),await $(p.cache,t,n)}async function Lt(t){const e=await fetch(t,{headers:{Accept:"application/vnd.github+json"}});if(e.status===403||e.status===429)throw new H;if(!e.ok)throw new Error(`GitHub API ${e.status}`);return await e.json()}async function me(t){const e=`repo:${t}`,n=await Ot(e);if(n)return n;const a=await Lt(`https://api.github.com/repos/${t}`);let s=!1;try{const c=await Lt(`https://api.github.com/repos/${t}/releases?per_page=1`);s=Array.isArray(c)&&c.length>0}catch{s=!1}const o=a.license?.spdx_id,r={full_name:a.full_name,description:a.description??null,html_url:a.html_url,stars:a.stargazers_count,forks:a.forks_count,open_issues:a.open_issues_count,language:a.language??null,license:o&&o!=="NOASSERTION"?o:"",pushed_at:a.pushed_at,default_branch:a.default_branch??"main",has_release:s,homepage:a.homepage??""};return await K(e,r),r}async function ge(t){const e=`readme:v2:${t}`,n=await Ot(e);if(n!==null)return n;let a;try{a=await fetch(`https://api.github.com/repos/${t}/readme`,{headers:{Accept:"application/vnd.github+json"}})}catch{return""}if(a.status===403||a.status===429)throw new H;if(a.status===404)return await K(e,""),"";if(!a.ok)return"";const s=await a.json();if(s.encoding==="base64"&&s.content){const o=new TextDecoder().decode(Uint8Array.from(atob(s.content.replace(/\n/g,"")),r=>r.charCodeAt(0)));return await K(e,o),o}return await K(e,""),""}const it=[{id:1,full_name:"vuejs/core",desc:"渐进式前端框架核心：模板、响应式与组件化",html_url:"https://github.com/vuejs/core",topics:["vue","framework"],stars:52e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-27",cover_url:"",source:"snapshot"},{id:2,full_name:"vercel/next.js",desc:"React 全栈框架，App Router 与服务端组件",html_url:"https://github.com/vercel/next.js",topics:["react","ssr"],stars:132e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:3,full_name:"sveltejs/svelte",desc:"编译时框架，少写样板，多写逻辑",html_url:"https://github.com/sveltejs/svelte",topics:["compiler","ui"],stars:83e3,language:"JavaScript",license:"MIT",pushed_at:"2026-12-26",cover_url:"",source:"snapshot"},{id:4,full_name:"vitejs/vite",desc:"下一代前端构建工具，秒级冷启动",html_url:"https://github.com/vitejs/vite",topics:["build-tool","esm"],stars:72e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:5,full_name:"tailwindlabs/tailwindcss",desc:"实用优先的 CSS 框架，贴近 HTML 写样式",html_url:"https://github.com/tailwindlabs/tailwindcss",topics:["css","design"],stars:87e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-25",cover_url:"",source:"snapshot"},{id:6,full_name:"denoland/deno",desc:"现代 JS/TS 运行时，安全默认",html_url:"https://github.com/denoland/deno",topics:["runtime","typescript"],stars:101e3,language:"Rust",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:7,full_name:"rust-lang/rust",desc:"系统级语言，内存安全且无 GC",html_url:"https://github.com/rust-lang/rust",topics:["compiler","language"],stars:105e3,language:"Rust",license:"Apache-2.0",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:8,full_name:"golang/go",desc:"简洁高效的并发语言，自带工具链",html_url:"https://github.com/golang/go",topics:["language","compiler"],stars:128e3,language:"Go",license:"BSD-3-Clause",pushed_at:"2026-12-27",cover_url:"",source:"snapshot"},{id:9,full_name:"neovim/neovim",desc:"可扩展的现代 Vim，插件生态活跃",html_url:"https://github.com/neovim/neovim",topics:["editor","lua"],stars:89e3,language:"Vim Script",license:"Apache-2.0",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:10,full_name:"microsoft/vscode",desc:"轻量但强大的代码编辑器",html_url:"https://github.com/microsoft/vscode",topics:["editor","ide"],stars:171e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:11,full_name:"excalidraw/excalidraw",desc:"手绘风白板，画方案、画架构图必备",html_url:"https://github.com/excalidraw/excalidraw",topics:["whiteboard","canvas"],stars:103e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-24",cover_url:"",source:"snapshot"},{id:12,full_name:"huggingface/transformers",desc:"预训练模型库，PyTorch / TF / JAX 通吃",html_url:"https://github.com/huggingface/transformers",topics:["nlp","ai"],stars:146e3,language:"Python",license:"Apache-2.0",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:13,full_name:"ollama/ollama",desc:"本地跑大模型，一条命令起服务",html_url:"https://github.com/ollama/ollama",topics:["llm","local"],stars:118e3,language:"Go",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:14,full_name:"langchain-ai/langchain",desc:"大模型应用开发框架，链式编排",html_url:"https://github.com/langchain-ai/langchain",topics:["llm","agents"],stars:112e3,language:"Python",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:15,full_name:"open-webui/open-webui",desc:"自托管的大模型 Web 界面，开箱即用",html_url:"https://github.com/open-webui/open-webui",topics:["llm","chat"],stars:108e3,language:"JavaScript",license:"BSD-3-Clause",pushed_at:"2026-12-27",cover_url:"",source:"snapshot"},{id:16,full_name:"supabase/supabase",desc:"开源 Firebase 替代，Postgres 全家桶",html_url:"https://github.com/supabase/supabase",topics:["database","backend"],stars:87e3,language:"TypeScript",license:"Apache-2.0",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:17,full_name:"hoppscotch/hoppscotch",desc:"开源 API 调试工具，Postman 平替",html_url:"https://github.com/hoppscotch/hoppscotch",topics:["api","devtools"],stars:75e3,language:"TypeScript",license:"MIT",pushed_at:"2026-12-26",cover_url:"",source:"snapshot"},{id:18,full_name:"appwrite/appwrite",desc:"自托管后端即服务，前端也能做全栈",html_url:"https://github.com/appwrite/appwrite",topics:["backend","baas"],stars:54e3,language:"TypeScript",license:"BSD-3-Clause",pushed_at:"2026-12-25",cover_url:"",source:"snapshot"},{id:19,full_name:"ohmyzsh/ohmyzsh",desc:"社区驱动的 zsh 配置框架",html_url:"https://github.com/ohmyzsh/ohmyzsh",topics:["shell","cli"],stars:18e4,language:"Shell",license:"MIT",pushed_at:"2026-12-27",cover_url:"",source:"snapshot"},{id:20,full_name:"sindresorhus/awesome",desc:"各领域优质资源清单的清单",html_url:"https://github.com/sindresorhus/awesome",topics:["awesome","list"],stars:36e4,language:"",license:"CC0-1.0",pushed_at:"2026-12-24",cover_url:"",source:"snapshot"},{id:21,full_name:"freeCodeCamp/freeCodeCamp",desc:"免费学编程的开源课程与认证",html_url:"https://github.com/freeCodeCamp/freeCodeCamp",topics:["education","learn"],stars:421e3,language:"TypeScript",license:"BSD-3-Clause",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:22,full_name:"grafana/grafana",desc:"可观测性与仪表盘平台",html_url:"https://github.com/grafana/grafana",topics:["monitoring","dashboard"],stars:7e4,language:"TypeScript",license:"AGPL-3.0",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"},{id:23,full_name:"jesseduffield/lazygit",desc:"终端里的 Git 图形界面，键盘党福音",html_url:"https://github.com/jesseduffield/lazygit",topics:["git","tui"],stars:62e3,language:"Go",license:"MIT",pushed_at:"2026-12-26",cover_url:"",source:"snapshot"},{id:24,full_name:"astral-sh/ruff",desc:"Rust 写的超快 Python linter / formatter",html_url:"https://github.com/astral-sh/ruff",topics:["python","linter"],stars:38e3,language:"Rust",license:"MIT",pushed_at:"2026-12-28",cover_url:"",source:"snapshot"}],bt="app",lt={activityEnabled:!1,personalizationEnabled:!1,ai:{baseUrl:"https://api.deepseek.com",model:"deepseek-flash",dailyBudget:20},usageDate:"",usageCount:0};let f=structuredClone(lt),Ht="";async function he(){const t=await Q(p.settings,bt);if(t){const{__key:e,...n}=t;f={...lt,...n,ai:{...lt.ai,...n.ai}}}}function yt(){return f}function Nt(){return Ht}function fe(t){Ht=t.trim()}async function Z(t){f={...f,...t},await $(p.settings,bt,f)}function dt(){return new Date().toISOString().slice(0,10)}function be(){return f.usageDate!==dt()&&(f.usageDate=dt(),f.usageCount=0),f.usageCount>=f.ai.dailyBudget?!1:(f.usageCount+=1,$(p.settings,bt,f),!0)}function ye(){return f.usageDate!==dt()?f.ai.dailyBudget:Math.max(0,f.ai.dailyBudget-f.usageCount)}function N(t,e){if(!yt().activityEnabled)return;const n={__key:`${Date.now()}-${Math.random().toString(36).slice(2,8)}`,ts:Date.now(),event:t,project:e};$(p.activity,n.__key,n)}const ut="gitnote:data";function j(t){window.dispatchEvent(new CustomEvent(ut,{detail:t}))}function vt(){return globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random().toString(36).slice(2)}`}function Gt(t){return{project_id:t.project_id,full_name:t.full_name,html_url:t.html_url,desc:t.desc,language:t.language,stars:t.stars}}let E=[],_=[],q=[],W=[];async function ve(){[E,_,q,W]=await Promise.all([I(p.collections),I(p.trylist),I(p.trylog),I(p.blocks)])}function J(){return[...E].sort((t,e)=>e.added_at-t.added_at)}function Ut(){const t={week:0,later:1,maybe:2};return[..._].sort((e,n)=>e.status==="done"||e.status==="abandoned"?n.status!=="done"&&n.status!=="abandoned"?1:n.updated_at-e.updated_at:n.status==="done"||n.status==="abandoned"?-1:t[e.priority]!==t[n.priority]?t[e.priority]-t[n.priority]:n.added_at-e.added_at)}function wt(){return[...q].sort((t,e)=>e.created_at-t.created_at)}function tt(){return new Set(W.map(t=>t.project_id))}function zt(){return new Set(E.map(t=>t.project_id))}function Kt(){return new Set(_.filter(t=>t.status!=="abandoned").map(t=>t.project_id))}async function _t(t){const e=E.find(a=>a.project_id===t.project_id);if(e)return E=E.filter(a=>a.id!==e.id),await ft(p.collections,e.id),j("collection"),!1;const n={id:vt(),...Gt(t),added_at:Date.now(),note:""};return E.push(n),await $(p.collections,n.id,n),N("collect",t.project_id),j("collection"),!0}async function Ft(t){if(W.some(n=>n.project_id===t.project_id))return;const e={project_id:t.project_id,full_name:t.full_name,blocked_at:Date.now()};W.push(e),await $(p.blocks,String(t.project_id),e),N("block",t.project_id),j("block")}async function Wt(t,e="week"){const n=_.find(o=>o.project_id===t.project_id&&o.status!=="abandoned");if(n)return n;const a=Date.now(),s={id:vt(),...Gt(t),priority:e,remark:"",status:"pending",added_at:a,updated_at:a};return _.push(s),await $(p.trylist,s.id,s),N("trylist_add",t.project_id),j("trylist"),s}async function et(t,e){const n=_.find(a=>a.id===t);n&&(Object.assign(n,e,{updated_at:Date.now()}),e.status==="abandoned"&&!e.abandon_reason&&!n.abandon_reason&&(n.abandon_reason=n.abandon_reason??""),await $(p.trylist,t,n),j("trylist"))}async function we(t){_=_.filter(e=>e.id!==t),await ft(p.trylist,t),j("trylist")}async function _e(t){const e={...t,id:vt(),created_at:Date.now()};q.push(e),await $(p.trylog,e.id,e),N("trylog_submit",t.project.project_id);const n=_.find(a=>a.id===t.trylist_id);n&&(n.status="done",n.updated_at=Date.now(),await $(p.trylist,n.id,n)),j("trylog")}function $e(){const t=_.filter(c=>c.status==="done").length,e=_.filter(c=>c.status==="abandoned").length,n=_.filter(c=>c.status==="pending"||c.status==="trying").length,a=t+e,s=q.map(c=>c.rating).filter(c=>c>0),o={useful:0,case:0,not:0},r={};for(const c of q)o[c.verdict]=(o[c.verdict]??0)+1,c.project.language&&(r[c.project.language]=(r[c.project.language]??0)+1);return{collections:E.length,activeTry:n,done:t,abandoned:e,completionRate:a?Math.round(t/a*100):0,logs:q.length,ratingAvg:s.length?Math.round(s.reduce((c,d)=>c+d,0)/s.length*10)/10:null,verdictCounts:o,byLanguage:r}}function Se(t){const e=n=>t(n.detail);return window.addEventListener(ut,e),()=>window.removeEventListener(ut,e)}function ke(t){const e=Math.floor((Date.now()-new Date(t).getTime())/864e5);return e<=0?"今天更新":e<30?`${e} 天前更新`:`${Math.floor(e/30)} 个月前更新`}function Ee(t){return t>=1e3?`★ ${(t/1e3).toFixed(1).replace(/\.0$/,"")}k`:`★ ${t}`}function Te(t){return`git clone ${t}.git`}function nt(t){return{project_id:t.id,full_name:t.full_name,html_url:t.html_url,desc:t.desc,language:t.language,stars:t.stars}}function M(t){window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:t}))}let Jt=null;function Le(t){Jt=t}function jt(t){const e=document.createElement("article");e.className="card",e.dataset.id=String(t.id),e.innerHTML=`
+    <div class="cover">${t.full_name}</div>
+    <h3 class="title"><a href="${t.html_url}" target="_blank" rel="noopener" data-detail>${t.full_name}</a></h3>
+    <p class="desc"></p>
+    <div class="sig">
+      <span>${Ee(t.stars)}</span>
+      ${t.language?`<span>${t.language}</span>`:""}
+      ${t.license?`<span>${t.license}</span>`:""}
+      <span>${ke(t.pushed_at)}</span>
+    </div>
+    <div class="actions">
+      <button class="btn cta" data-act="trylist">加入待试用</button>
+      <button class="btn" data-act="collect">收藏</button>
+      <button class="btn" data-act="copy">复制命令</button>
+      <button class="btn ghost-danger" data-act="block" title="不再推荐">不感兴趣</button>
+    </div>
+  `,e.querySelector(".desc").textContent=t.desc||"暂无简介",e.querySelector("[data-detail]").onclick=s=>{s.preventDefault(),Jt?.(t)};const n=e.querySelector('[data-act="trylist"]'),a=e.querySelector('[data-act="collect"]');return Kt().has(t.id)&&(n.textContent="已加入待试用",n.disabled=!0),zt().has(t.id)&&(a.textContent="已收藏"),n.onclick=async()=>{await Wt(nt(t)),n.textContent="已加入待试用",n.disabled=!0,M("已加入待试用清单")},a.onclick=async()=>{const s=await _t(nt(t));a.textContent=s?"已收藏":"收藏",M(s?"已收藏":"已取消收藏")},e.querySelector('[data-act="copy"]').onclick=async()=>{try{await navigator.clipboard.writeText(Te(t.html_url)),M("已复制克隆命令")}catch{M("复制失败，请手动复制")}},e.querySelector('[data-act="block"]').onclick=async()=>{await Ft(nt(t)),e.remove(),M("已屏蔽，后续不再推荐")},e}class je{constructor(e){this.root=e}rendered=new Set;items=[];getItems(){return this.items}has(e){return this.rendered.has(e)}replace(e){this.root.innerHTML="",this.rendered.clear();const n=tt();this.items=e.filter(a=>!n.has(a.id));for(const a of this.items)this.append(a)}append(e){this.rendered.has(e.id)||tt().has(e.id)||(this.rendered.add(e.id),this.items.push(e),this.root.append(jt(e)))}prependBatch(e){const n=tt(),a=e.filter(o=>!this.rendered.has(o.id)&&!n.has(o.id));if(a.length===0)return 0;this.items=[...a,...this.items];const s=document.createElement("hr");s.className="batch-divider",this.root.prepend(s);for(let o=a.length-1;o>=0;o--)this.rendered.add(a[o].id),this.root.insertBefore(jt(a[o]),s);return a.length}}class Vt extends Error{constructor(){super("未配置 AI 密钥"),this.name="NoApiKeyError"}}class Qt extends Error{constructor(){super("今日 AI 用量已达上限"),this.name="BudgetExceededError"}}async function Yt(t,e){const n=Nt();if(!n)throw new Vt;if(!be())throw new Qt;const{baseUrl:a,model:s}=yt().ai,o=await fetch(`${a.replace(/\/$/,"")}/chat/completions`,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${n}`},body:JSON.stringify({model:s,thinking:{type:"disabled"},temperature:.3,messages:[{role:"system",content:t},{role:"user",content:e}]})});if(!o.ok)throw new Error(`AI 接口错误 ${o.status}`);return(await o.json()).choices?.[0]?.message?.content?.trim()??""}async function xe(t,e,n){const a=[e,n.slice(0,2500)].filter(Boolean).join(`
+
+`);return await Yt("你是开源项目分析助手。用简体中文输出不超过 100 字的客观摘要：它解决什么问题、适合谁。不要使用标题、列表或营销词。",`项目：${t}
+
+${a}`)}async function Ae(t){return await Yt("你是技术文档翻译。把用户给出的英文 Markdown 原文翻译成简体中文，保留 Markdown 结构、代码块与命令不翻译，不要加解释。",t.slice(0,3e3))}const Ie=[{re:/\b(?:npx|bunx)\s+(-y\s+)?([a-z0-9@_./-]+)/i,priority:1},{re:/\b(?:npm|pnpm|yarn)\s+(?:install|add|i)\s+(-g\s+)?([a-z0-9@_./-]+)/i,priority:2},{re:/\bpip(?:3)?\s+install\s+([a-z0-9_.-]+)/i,priority:3},{re:/\buv\s+pip\s+install\s+([a-z0-9_.-]+)/i,priority:3},{re:/\bcargo\s+install\s+([a-z0-9_-]+)/i,priority:4},{re:/\bbrew\s+install\s+([a-z0-9_-]+)/i,priority:5},{re:/\bgo\s+install\s+([a-z0-9_./-]+)@[a-z0-9.-]+/i,priority:6}];function Ce(t){const e=Array.from(t.matchAll(/```(?:\w+)?\n([\s\S]*?)```/g)).map(s=>s[1]),n=e.length>0?e.join(`
+`):t;let a=null;for(const{re:s,priority:o}of Ie){const r=n.match(s);r&&(!a||o<a.priority)&&(a={cmd:r[0].replace(/\s+/g," ").trim(),priority:o})}return a?.cmd??null}function qe(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}function xt(t,e,n,a){if(/^https?:\/\//i.test(t)||t.startsWith("#")||t.startsWith("mailto:"))return t;const s=t.split(" ")[0].replace(/^\.\//,"");if(a==="img")return`https://raw.githubusercontent.com/${e}/${n}/${s}`;const o=(/\.(png|jpe?g|gif|svg|webp|mp4|webm)$/i.test(s),"blob");return`https://github.com/${e}/${o}/${n}/${s}`}function R(t,e,n){let a=t;return a=a.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(s,o,r)=>`<img src="${xt(r,e,n,"img")}" alt="${o}" loading="lazy" class="md-img" />`),a=a.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g,(s,o,r)=>`<a href="${xt(r,e,n,"link")}" target="_blank" rel="noopener">${o}</a>`),a=a.replace(/`([^`]+)`/g,"<code>$1</code>"),a=a.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>"),a=a.replace(/(^|[\s(])\*([^*\n]+)\*/g,"$1<em>$2</em>"),a}function De(t,e,n){const a=qe(t.replace(/\r\n/g,`
+`)).split(`
+`),s=[];let o=0;const r=d=>{if(d.length===0)return;const u=d.join(`
+`);u.trim()&&s.push(`<p>${R(u.replace(/\n/g,"<br>"),e,n)}</p>`),d.length=0};let c=[];for(;o<a.length;){const d=a[o];if(d.match(/^```(\w+)?\s*$/)){r(c);const i=[];for(o++;o<a.length&&!/^```\s*$/.test(a[o]);)i.push(a[o]),o++;o++,s.push(`<pre><code>${i.join(`
+`)}</code></pre>`);continue}const l=d.match(/^(#{1,6})\s+(.*)$/);if(l){r(c);const i=l[1].length;s.push(`<h${i}>${R(l[2],e,n)}</h${i}>`),o++;continue}if(/^(-{3,}|\*{3,})\s*$/.test(d)){r(c),s.push("<hr />"),o++;continue}if(/^&gt;\s?/.test(d)){r(c);const i=[];for(;o<a.length&&/^&gt;/.test(a[o]);)i.push(a[o].replace(/^&gt;\s?/,"")),o++;s.push(`<blockquote>${R(i.join("<br>"),e,n)}</blockquote>`);continue}if(/^\s*[-*+]\s+/.test(d)){r(c);const i=[];for(;o<a.length&&/^\s*[-*+]\s+/.test(a[o]);)i.push(a[o].replace(/^\s*[-*+]\s+/,"")),o++;s.push(`<ul>${i.map(g=>`<li>${R(g,e,n)}</li>`).join("")}</ul>`);continue}if(/^\s*\d+\.\s+/.test(d)){r(c);const i=[];for(;o<a.length&&/^\s*\d+\.\s+/.test(a[o]);)i.push(a[o].replace(/^\s*\d+\.\s+/,"")),o++;s.push(`<ol>${i.map(g=>`<li>${R(g,e,n)}</li>`).join("")}</ol>`);continue}if(d.trim()===""){r(c),o++;continue}c.push(d),o++}return r(c),s.join(`
+`)}let pt=null;function P(){document.querySelector(".detail-mask")?.remove(),pt?.(),pt=null}function B(t){window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:t}))}function at(t){return{project_id:t.id,full_name:t.full_name,html_url:t.html_url,desc:t.desc,language:t.language,stars:t.stars}}function Me(t){const e=Math.floor((Date.now()-new Date(t).getTime())/864e5);return e<=0?"今天":e<30?`${e} 天前`:e<365?`${Math.floor(e/30)} 个月前`:`${Math.floor(e/365)} 年前`}function Re(t,e){P();const n=new AbortController,a=n.signal;let s=Math.max(0,e.findIndex(u=>u.id===t.id));const o=document.createElement("div");o.className="detail-mask",o.innerHTML=`<div class="detail-modal" role="dialog" aria-modal="true" aria-label="项目详情">
+    <div class="detail-loading">加载中…</div>
+  </div>`,document.body.append(o),pt=()=>n.abort(),o.addEventListener("click",u=>{u.target===o&&P()}),document.addEventListener("keydown",r,{signal:a});function r(u){document.querySelector(".modal-mask")||(u.key==="Escape"?document.querySelector(".lightbox")?O():P():(u.key==="ArrowUp"||u.key==="ArrowDown")&&(u.preventDefault(),c(u.key==="ArrowDown"?1:-1)))}function c(u){const l=s+u;l<0||l>=e.length||(s=l,d(e[s]))}async function d(u){N("detail_open",u.id);const l=o.querySelector(".detail-modal");l.innerHTML=`<div class="detail-loading">加载 ${u.full_name} …</div>`;let i,g="";try{[i,g]=await Promise.all([me(u.full_name),ge(u.full_name)])}catch(v){l.innerHTML=`<div class="detail-loading">详情加载失败：${v instanceof H?"GitHub 限额已用尽":"网络错误"}<br><br><a class="btn" href="${u.html_url}" target="_blank" rel="noopener">在 GitHub 打开</a></div>`;return}const m=i.default_branch||"main",h=g?De(g,u.full_name,m):'<p class="muted-text">该仓库暂无 README。</p>',y=Ce(g)||"",w=Kt().has(u.id),U=zt().has(u.id);l.innerHTML=`
+      <header class="detail-head">
+        <div class="detail-title-wrap">
+          <h2><a href="${i.html_url}" target="_blank" rel="noopener">${i.full_name}</a></h2>
+          <p class="detail-desc">${i.description??u.desc??"暂无简介"}</p>
+        </div>
+        <button class="detail-x" aria-label="关闭">×</button>
+      </header>
+
+      <div class="detail-signals">
+        ${T("Star",i.stars.toLocaleString())}
+        ${T("Fork",i.forks.toLocaleString())}
+        ${T("Issue",i.open_issues.toLocaleString())}
+        ${T("语言",i.language??"—")}
+        ${T("许可证",i.license||"未声明")}
+        ${T("更新",Me(i.pushed_at))}
+        ${T("Release",i.has_release?"有":"无")}
+      </div>
+
+      <div class="detail-cmd-row">
+        <code class="detail-cmd">${y||"未在 README 中识别到安装命令"}</code>
+        ${y?'<button class="btn" data-act="copy-cmd">复制</button>':""}
+      </div>
+
+      <div class="detail-ai">
+        <button class="btn" data-ai="summary">AI 中文摘要</button>
+        <button class="btn" data-ai="translate">翻译 README 首段</button>
+        <span class="ai-status" data-ai-status></span>
+      </div>
+      <div class="ai-panel hidden" data-ai-panel></div>
+
+      <div class="detail-actions">
+        <button class="btn cta" data-act="trylist" ${w?"disabled":""}>${w?"已加入待试用":"加入待试用"}</button>
+        <button class="btn" data-act="collect">${U?"已收藏":"收藏"}</button>
+        <button class="btn" data-act="share-url">复制地址</button>
+        <button class="btn" data-act="share-agent">分享给 AI 助手</button>
+        <button class="btn ghost-danger" data-act="block">不感兴趣</button>
+        ${i.homepage?`<a class="btn" href="${i.homepage}" target="_blank" rel="noopener">打开 Demo</a>`:""}
+      </div>
+
+      <article class="readme-body">${h}</article>
+      <p class="detail-hint">↑ ↓ 切换项目 · Esc 关闭 · 点击图片可放大（← → 切换）</p>
+    `,l.querySelector(".detail-x").onclick=P,l.querySelectorAll(".readme-body img").forEach((v,k,X)=>{v.onclick=()=>Pe(Array.from(X),k)}),l.querySelector('[data-act="copy-cmd"]')?.addEventListener("click",()=>{navigator.clipboard.writeText(y).then(()=>B("已复制安装命令"))}),l.querySelector('[data-act="trylist"]').addEventListener("click",async v=>{await Wt(at(u)),v.target.textContent="已加入待试用",v.target.disabled=!0,B("已加入待试用清单")}),l.querySelector('[data-act="collect"]').addEventListener("click",async v=>{const k=await _t(at(u));v.target.textContent=k?"已收藏":"收藏"}),l.querySelector('[data-act="share-url"]').addEventListener("click",()=>{navigator.clipboard.writeText(i.html_url).then(()=>B("已复制仓库地址"))}),l.querySelector('[data-act="share-agent"]').addEventListener("click",()=>{const v=`我在 GitNote 看到一个开源项目：${i.full_name}（${i.html_url}）。请帮我分析它是否适合我的场景，并给出本地试用步骤。`;navigator.clipboard.writeText(v).then(()=>B("Agent 安装提示词已复制"))}),l.querySelector('[data-act="block"]').addEventListener("click",async()=>{await Ft(at(u)),P(),B("已屏蔽，后续不再推荐")});const S=l.querySelector("[data-ai-status]"),Et=l.querySelector("[data-ai-panel]");l.querySelector('[data-ai="summary"]').addEventListener("click",async()=>{await Tt("summary")}),l.querySelector('[data-ai="translate"]').addEventListener("click",async()=>{await Tt("translate")});async function Tt(v){S.textContent="AI 生成中…";try{const k=v==="summary"?await xe(u.full_name,i.description??u.desc,g):await Ae(g);Et.classList.remove("hidden"),Et.innerHTML=v==="summary"?`<p class="ai-note">AI 生成，可核对原文</p><div class="ai-text">${At(k)}</div>`:`<p class="ai-note">README 首段译文 · AI 生成</p><div class="ai-text">${At(k)}</div>`,S.textContent=""}catch(k){k instanceof Vt?(S.innerHTML='未配置密钥，<a href="#" data-goto-settings>去设置</a>',S.querySelector("[data-goto-settings]").onclick=X=>{X.preventDefault(),window.dispatchEvent(new CustomEvent("gitnote:open-settings"))}):k instanceof Qt?S.textContent="今日 AI 额度已用完":S.textContent="AI 请求失败，请检查网络或接口"}}}d(e[s])}function T(t,e){return`<div class="sig-item"><span class="sig-k">${t}</span><span class="sig-v">${e}</span></div>`}function At(t){const e=document.createElement("div");return e.textContent=t,e.innerHTML}function Pe(t,e){O();const n=document.createElement("div");n.className="lightbox",n.innerHTML='<button class="lb-x">×</button><img alt="README 图片" /><div class="lb-nav"><button class="lb-prev">←</button><span class="lb-count"></span><button class="lb-next">→</button></div>',document.body.append(n);const a=n.querySelector("img"),s=n.querySelector(".lb-count");let o=e;const r=d=>{o=(d+t.length)%t.length,a.src=t[o].src,s.textContent=`${o+1} / ${t.length}`};r(e),n.querySelector(".lb-x").onclick=O,n.querySelector(".lb-prev").onclick=()=>r(o-1),n.querySelector(".lb-next").onclick=()=>r(o+1),n.addEventListener("click",d=>{d.target===n&&O()});const c=d=>{d.key==="ArrowLeft"&&r(o-1),d.key==="ArrowRight"&&r(o+1),d.key==="Escape"&&O()};document.addEventListener("keydown",c),mt=()=>document.removeEventListener("keydown",c)}let mt=null;function O(){document.querySelector(".lightbox")?.remove(),mt?.(),mt=null}const Be=[{value:"yes",label:"跑通"},{value:"partial",label:"部分跑通"},{value:"no",label:"没跑通"}],Oe=[{value:"useful",label:"值得用"},{value:"case",label:"看场景"},{value:"not",label:"不推荐"}];let gt=null;function He(t,e){x();const n=new AbortController,a=n.signal;gt=n;const s=document.createElement("div");s.className="modal-mask",s.innerHTML=`
+    <form class="modal" role="dialog" aria-modal="true" aria-label="试用记录">
+      <header class="modal-head">
+        <div>
+          <h2>试用记录</h2>
+          <a class="modal-repo" href="${t.html_url}" target="_blank" rel="noopener">${t.full_name}</a>
+        </div>
+        <button type="button" class="modal-x" aria-label="关闭">×</button>
+      </header>
+
+      <label class="field">
+        <span>安装 / 运行方式 <b>*</b></span>
+        <input name="install" value="" placeholder="如 npm i xxx / pip install xxx" />
+      </label>
+
+      <fieldset class="field">
+        <legend>是否跑通 <b>*</b></legend>
+        <div class="seg" name="worked">
+          ${Be.map(m=>`<button type="button" class="seg-btn" data-v="${m.value}">${m.label}</button>`).join("")}
+        </div>
+      </fieldset>
+
+      <label class="field" id="blocker-field" hidden>
+        <span>卡点 / 阻塞 <b>*</b></span>
+        <textarea name="blocker" rows="2" placeholder="卡在哪一步？报错、环境、文档问题…"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>上手时长（分钟）</span>
+          <input name="minutes" type="number" min="0" placeholder="如 25" />
+        </label>
+        <fieldset class="field">
+          <legend>评分</legend>
+          <div class="stars" name="rating">
+            ${[1,2,3,4,5].map(m=>`<button type="button" class="star" data-v="${m}" aria-label="${m} 星">★</button>`).join("")}
+          </div>
+        </fieldset>
+      </div>
+
+      <fieldset class="field">
+        <legend>结论 <b>*</b></legend>
+        <div class="seg" name="verdict">
+          ${Oe.map(m=>`<button type="button" class="seg-btn" data-v="${m.value}">${m.label}</button>`).join("")}
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span>一句话评价</span>
+        <textarea name="comment" rows="2" maxlength="140" placeholder="给后来者的一句话（≤140 字）"></textarea>
+        <em class="counter" data-counter>0/140</em>
+      </label>
+
+      <p class="form-error" hidden></p>
+      <footer class="modal-foot">
+        <button type="button" class="btn" data-cancel>取消</button>
+        <button type="submit" class="btn cta">保存记录</button>
+      </footer>
+    </form>
+  `,document.body.append(s);const o=s.querySelector("form"),r={worked:"",verdict:"",rating:0};o.querySelector('[name="install"]').value=e;const c=o.querySelector("#blocker-field"),d=o.querySelector(".form-error");function u(m,h){o.querySelector(`.seg[name="${m}"]`).querySelectorAll(".seg-btn").forEach(w=>w.classList.toggle("active",w.dataset.v===h))}o.querySelectorAll('.seg[name="worked"] .seg-btn').forEach(m=>{m.onclick=()=>{r.worked=m.dataset.v,u("worked",r.worked),c.hidden=r.worked==="yes"}}),o.querySelectorAll('.seg[name="verdict"] .seg-btn').forEach(m=>{m.onclick=()=>{r.verdict=m.dataset.v,u("verdict",r.verdict)}}),o.querySelectorAll(".star").forEach(m=>{m.onclick=()=>{r.rating=Number(m.dataset.v),o.querySelectorAll(".star").forEach(h=>h.classList.toggle("on",Number(h.dataset.v)<=r.rating))}});const l=o.querySelector('[name="comment"]');l.oninput=()=>{o.querySelector("[data-counter]").textContent=`${l.value.length}/140`},s.querySelector(".modal-x").onclick=x,s.querySelector("[data-cancel]").onclick=x,s.addEventListener("click",m=>{m.target===s&&x()}),document.addEventListener("keydown",i,{signal:a});function i(m){m.key==="Escape"&&x()}o.onsubmit=async m=>{m.preventDefault();const h=o.querySelector('[name="install"]'),y=o.querySelector('[name="blocker"]'),w=o.querySelector('[name="minutes"]'),U=y.value.trim();if(!h.value.trim())return g("请填写安装/运行方式");if(!r.worked)return g("请选择是否跑通");if(r.worked!=="yes"&&!U)return g("未完全跑通时，请填写卡点");if(!r.verdict)return g("请选择结论");const S=w.value.trim();await _e({trylist_id:t.id,project:t,install_method:h.value.trim(),worked:r.worked,blocker:U,minutes:S?Number(S):null,verdict:r.verdict,comment:l.value.trim(),rating:r.rating}),x(),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"试用记录已保存，清单标记完成"}))};function g(m){d.textContent=m,d.hidden=!1}}function x(){document.querySelector(".modal-mask")?.remove(),gt?.abort(),gt=null}const st={pending:"待试用",trying:"试用中",done:"已完成",abandoned:"已放弃"},Ne={week:"本周",later:"稍后",maybe:"再说"},Xt={yes:"跑通",partial:"部分跑通",no:"没跑通"},$t={useful:"值得用",case:"看场景",not:"不推荐"};function b(t){const e=document.createElement("div");return e.textContent=t,e.innerHTML}function St(t){const e=new Date(t);return`${e.getMonth()+1}月${e.getDate()}日 ${String(e.getHours()).padStart(2,"0")}:${String(e.getMinutes()).padStart(2,"0")}`}function Zt(t){return t>0?"★".repeat(t)+"☆".repeat(5-t):"未评分"}function Ge(t){return`git clone ${t}.git`}function te(t,e="trylist"){t.innerHTML=`
+    <div class="my-subnav" id="my-subnav">
+      <button class="my-tab active" data-tab="trylist">待试用</button>
+      <button class="my-tab" data-tab="logs">试用记录</button>
+      <button class="my-tab" data-tab="collections">收藏</button>
+      <button class="my-tab" data-tab="stats">统计</button>
+      <button class="btn export" id="btn-export">导出记录</button>
+    </div>
+    <section id="my-content"></section>
+  `;let n=e;const a=t.querySelector("#my-content");t.querySelector("#my-subnav").addEventListener("click",o=>{const r=o.target.closest(".my-tab");r&&(n=r.dataset.tab,t.querySelectorAll(".my-tab").forEach(c=>c.classList.toggle("active",c===r)),s())}),t.querySelector("#btn-export").addEventListener("click",Qe);function s(){n==="trylist"?a.innerHTML=Ue():n==="logs"?a.innerHTML=Fe():n==="collections"?a.innerHTML=Je():a.innerHTML=Ve(),Ke(a)}s()}function Ue(){const t=Ut();return t.length===0?kt("还没有待试用项目","在发现流卡片上点「加入待试用」，刷到的好项目就不会吃灰。"):`<div class="rows">${t.map(ze).join("")}</div>`}function ze(t){return`
+  <article class="row ${t.status==="done"||t.status==="abandoned"?"muted":""}" data-id="${t.id}">
+    <div class="row-main">
+      <a class="row-title" href="${t.html_url}" target="_blank" rel="noopener">${b(t.full_name)}</a>
+      <p class="row-desc">${b(t.desc||"暂无简介")}</p>
+      <div class="row-meta">
+        <span class="badge status-${t.status}">${st[t.status]}</span>
+        <span>${t.language?b(t.language)+" · ":""}★ ${t.stars>=1e3?(t.stars/1e3).toFixed(1).replace(/\.0$/,"")+"k":t.stars}</span>
+        <span>加入于 ${St(t.added_at)}</span>
+      </div>
+      ${t.status==="abandoned"?`<p class="abandon-reason">放弃原因：${b(t.abandon_reason||"未填写")}</p>`:""}
+    </div>
+    <div class="row-actions">
+      <select class="mini-select" data-act="priority" aria-label="优先级">
+        ${["week","later","maybe"].map(n=>`<option value="${n}" ${t.priority===n?"selected":""}>${Ne[n]}</option>`).join("")}
+      </select>
+      <select class="mini-select" data-act="status" aria-label="状态">
+        ${Object.keys(st).map(n=>`<option value="${n}" ${t.status===n?"selected":""}>${st[n]}</option>`).join("")}
+      </select>
+      <input class="reason-input" data-act="reason" placeholder="放弃原因（选择已放弃后填写）" value="${b(t.abandon_reason??"")}" ${t.status==="abandoned"?"":"hidden"} />
+      <button class="btn cta" data-act="log" ${t.status==="done"?"disabled":""}>${t.status==="done"?"已记录":"填写试用记录"}</button>
+      <button class="btn danger-ghost" data-act="remove">移除</button>
+    </div>
+  </article>`}function Ke(t){t.querySelectorAll(".row").forEach(e=>{const n=e.dataset.id,a=Ut().find(s=>s.id===n);a&&(e.querySelector('[data-act="priority"]').onchange=s=>void et(n,{priority:s.target.value}),e.querySelector('[data-act="status"]').onchange=async s=>{const o=s.target.value,r=e.querySelector('[data-act="reason"]');r.hidden=o!=="abandoned",await et(n,{status:o}),o==="abandoned"&&!a.abandon_reason&&r.focus()},e.querySelector('[data-act="reason"]').onchange=s=>void et(n,{abandon_reason:s.target.value.trim()}),e.querySelector('[data-act="log"]').onclick=()=>He(a,Ge(a.html_url)),e.querySelector('[data-act="remove"]').onclick=async()=>{await we(n),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"已移出待试用清单"}))})})}function Fe(){const t=wt();return t.length===0?kt("还没有试用记录","完成一次试用后，在待试用清单里填写结构化记录——这是 GitNote 最核心的动作。"):`<div class="logs">${t.map(We).join("")}</div>`}function We(t){return`
+  <article class="log-card">
+    <header class="log-head">
+      <a class="row-title" href="${t.project.html_url}" target="_blank" rel="noopener">${b(t.project.full_name)}</a>
+      <span class="log-rating">${Zt(t.rating)}</span>
+    </header>
+    <div class="log-badges">
+      <span class="badge worked-${t.worked}">${Xt[t.worked]}</span>
+      <span class="badge verdict-${t.verdict}">${$t[t.verdict]}</span>
+      ${t.minutes!=null?`<span class="badge">约 ${t.minutes} 分钟</span>`:""}
+      <span class="log-time">${St(t.created_at)}</span>
+    </div>
+    <p class="log-cmd"><code>${b(t.install_method)}</code></p>
+    ${t.blocker?`<p class="log-blocker"><b>卡点：</b>${b(t.blocker)}</p>`:""}
+    ${t.comment?`<p class="log-comment">${b(t.comment)}</p>`:""}
+  </article>`}function Je(){const t=J();return t.length===0?kt("还没有收藏","在发现流点星标收藏，方便日后回找。"):`<div class="rows">${t.map(e=>`
+    <article class="row">
+      <div class="row-main">
+        <a class="row-title" href="${e.html_url}" target="_blank" rel="noopener">${b(e.full_name)}</a>
+        <p class="row-desc">${b(e.desc||"暂无简介")}</p>
+        <div class="row-meta"><span>${e.language?b(e.language)+" · ":""}★ ${e.stars}</span><span>收藏于 ${St(e.added_at)}</span></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn" data-uncollect="${e.project_id}">取消收藏</button>
+      </div>
+    </article>`).join("")}</div>`}function Ve(){const t=$e(),e=t.verdictCounts.useful+t.verdictCounts.case+t.verdictCounts.not,n=Object.entries(t.byLanguage).sort((a,s)=>s[1]-a[1]).slice(0,6);return`
+  <div class="stat-grid">
+    ${A("累计收藏",t.collections)}
+    ${A("待试用中",t.activeTry)}
+    ${A("已完成",t.done)}
+    ${A("消化率",`${t.completionRate}%`)}
+    ${A("试用记录",t.logs)}
+    ${A("平均评分",t.ratingAvg??"—")}
+  </div>
+  <section class="stat-panel">
+    <h3>结论分布</h3>
+    ${e===0?'<p class="muted-text">填写试用记录后出现</p>':["useful","case","not"].map(a=>`
+      <div class="bar-row">
+        <span class="bar-label">${$t[a]}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.round(t.verdictCounts[a]/e*100)}%"></div></div>
+        <span class="bar-num">${t.verdictCounts[a]}</span>
+      </div>`).join("")}
+  </section>
+  <section class="stat-panel">
+    <h3>按语言（试用记录）</h3>
+    ${n.length===0?'<p class="muted-text">暂无数据</p>':`<div class="chips">${n.map(([a,s])=>`<span class="chip">${b(a)} · ${s}</span>`).join("")}</div>`}
+  </section>`}function A(t,e){return`<div class="metric"><div class="metric-value">${e}</div><div class="metric-label">${t}</div></div>`}function Qe(){const t=wt();if(t.length===0){window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"暂无试用记录可导出"}));return}const e=["# GitNote 试用记录","",`> 导出时间：${new Date().toLocaleString()} · 共 ${t.length} 条`,"",...t.flatMap(s=>[`## [${s.project.full_name}](${s.project.html_url})`,`- 是否跑通：${Xt[s.worked]}｜结论：${$t[s.verdict]}｜评分：${Zt(s.rating)}${s.minutes!=null?`｜耗时：${s.minutes} 分钟`:""}`,`- 安装命令：\`${s.install_method}\``,s.blocker?`- 卡点：${s.blocker}`:"",s.comment?`- 评价：${s.comment}`:"",""])].join(`
+`),n=new Blob([e],{type:"text/markdown;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(n),a.download=`gitnote-trial-${new Date().toISOString().slice(0,10)}.md`,a.click(),URL.revokeObjectURL(a.href),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"已导出 Markdown"}))}function kt(t,e){return`<div class="empty"><h3>${b(t)}</h3><p>${b(e)}</p></div>`}function Ye(t){t.addEventListener("click",e=>{const n=e.target.closest("[data-uncollect]");if(!n)return;const a=Number(n.dataset.uncollect),s=J().find(o=>o.project_id===a);s&&_t(s)})}const Xe="modulepreload",Ze=function(t,e){return new URL(t,e).href},It={},tn=function(e,n,a){let s=Promise.resolve();if(n&&n.length>0){let r=function(l){return Promise.all(l.map(i=>Promise.resolve(i).then(g=>({status:"fulfilled",value:g}),g=>({status:"rejected",reason:g}))))};const c=document.getElementsByTagName("link"),d=document.querySelector("meta[property=csp-nonce]"),u=d?.nonce||d?.getAttribute("nonce");s=r(n.map(l=>{if(l=Ze(l,a),l in It)return;It[l]=!0;const i=l.endsWith(".css"),g=i?'[rel="stylesheet"]':"";if(!!a)for(let y=c.length-1;y>=0;y--){const w=c[y];if(w.href===l&&(!i||w.rel==="stylesheet"))return}else if(document.querySelector(`link[href="${l}"]${g}`))return;const h=document.createElement("link");if(h.rel=i?"stylesheet":Xe,i||(h.as="script"),h.crossOrigin="",h.href=l,u&&h.setAttribute("nonce",u),document.head.appendChild(h),i)return new Promise((y,w)=>{h.addEventListener("load",y),h.addEventListener("error",()=>w(new Error(`Unable to preload CSS for ${l}`)))})}))}function o(r){const c=new Event("vite:preloadError",{cancelable:!0});if(c.payload=r,window.dispatchEvent(c),!c.defaultPrevented)throw r}return s.then(r=>{for(const c of r||[])c.status==="rejected"&&o(c.reason);return e().catch(o)})};function en(){const t=new Map,e=(r,c=1)=>{r&&t.set(r,(t.get(r)??0)+c)};for(const r of J())e(r.language,1);for(const r of wt())e(r.project.language,r.verdict==="useful"?3:1);const n=[...t.entries()].sort((r,c)=>c[1]-r[1]).slice(0,5).map(([r])=>r),a=new Set(["the","a","of","for","and","to","in","with","api","app","lib","cli"]),s=new Map;for(const r of J())(r.full_name.split("/")[1]??"").split(/[-_.\s]+/).filter(d=>d.length>3&&!a.has(d.toLowerCase())).forEach(d=>{s.set(d.toLowerCase(),(s.get(d.toLowerCase())??0)+1)});const o=[...s.entries()].sort((r,c)=>c[1]-r[1]).slice(0,8).map(([r])=>r);return{languages:n,keywords:o}}function nn(){const{languages:t,keywords:e}=en(),n=JSON.stringify({languages:t,keywords:e},null,2);return`// GitNote 推荐脚本 · 由本机兴趣快照导出
+// 用法：query() 生成 GitHub 搜索表达式；sortItems(items) 对候选仓库排序。
+// items 字段：{ id, full_name, topics, stars, language, pushed_at }
+// 快照生成时间：${new Date().toISOString()}
+
+export const INTERESTS = ${n};
+
+export function query() {
+  const parts = [];
+  const langs = INTERESTS.languages.slice(0, 3).map((l) => \`language:\${l}\`);
+  if (langs.length) parts.push(\`(\${langs.join(' OR ')})\`);
+  if (INTERESTS.keywords[0]) parts.push(INTERESTS.keywords[0]);
+  parts.push('stars:>=500');
+  return parts.join(' ');
+}
+
+export function sortItems(items) {
+  const langBoost = (item) =>
+    INTERESTS.languages.includes(item.language) ? 1.6 : 1;
+  const kwHit = (item) => {
+    const hay = \`\${item.full_name || ''} \${(item.topics || []).join(' ')}\`.toLowerCase();
+    return INTERESTS.keywords.some((k) => hay.includes(k)) ? 1.3 : 1;
+  };
+  const recency = (item) => {
+    const t = item.pushed_at ? new Date(item.pushed_at).getTime() : 0;
+    const days = (Date.now() - t) / 86400000;
+    return days <= 30 ? 1.15 : days <= 180 ? 1.05 : 1;
+  };
+  return [...items].sort((a, b) => {
+    const sa = Math.log10((a.stars || 0) + 1) * langBoost(a) * kwHit(a) * recency(a);
+    const sb = Math.log10((b.stars || 0) + 1) * langBoost(b) * kwHit(b) * recency(b);
+    return sb - sa;
+  });
+}
+
+export default { query, sortItems, INTERESTS };
+`}function an(){const t=new Blob([nn()],{type:"text/javascript;charset=utf-8"}),e=document.createElement("a");e.href=URL.createObjectURL(t),e.download="gitnote-recommend.mjs",e.click(),URL.revokeObjectURL(e.href)}function Ct(t){const e=document.createElement("div");return e.textContent=t,e.innerHTML}function sn(t){const e=yt();t.innerHTML=`
+    <div class="settings-wrap">
+      <section class="set-card">
+        <h3>隐私与数据</h3>
+        <label class="set-row">
+          <div><b>行为记录</b><p>记录浏览、点击、停留等事件用于本地分析。默认关闭，关闭后不写入任何行为数据。</p></div>
+          <input type="checkbox" id="set-activity" ${e.activityEnabled?"checked":""} />
+        </label>
+        <label class="set-row">
+          <div><b>个性化排序</b><p>基于本机最近互动调整推荐，数据不出设备。默认关闭。</p></div>
+          <input type="checkbox" id="set-personal" ${e.personalizationEnabled?"checked":""} />
+        </label>
+        <div class="set-row">
+          <div><b>数据管理</b><p>收藏、待试用、试用记录、屏蔽与设置均保存在此浏览器。</p></div>
+          <div class="set-btns">
+            <button class="btn" id="set-export">导出全部数据</button>
+            <button class="btn danger-ghost" id="set-clear">一键清除</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <h3>AI 能力（可选）</h3>
+        <p class="set-note">AI 摘要与翻译需要你自己的密钥，浏览器直连所选接口；密钥仅存内存，刷新页面即清除，不会上传或落盘。</p>
+        <label class="set-field">
+          <span>API Key</span>
+          <input id="set-key" type="password" placeholder="${Nt()?"已填写（仅本次会话）":"sk-…，仅保存在内存"}" autocomplete="off" />
+        </label>
+        <div class="set-grid">
+          <label class="set-field"><span>接口地址</span><input id="set-base" value="${Ct(e.ai.baseUrl)}" /></label>
+          <label class="set-field"><span>模型</span><input id="set-model" value="${Ct(e.ai.model)}" /></label>
+          <label class="set-field"><span>每日预算（次）</span><input id="set-budget" type="number" min="1" value="${e.ai.dailyBudget}" /></label>
+        </div>
+        <p class="set-note">今日剩余额度：<b id="set-remaining">${ye()}</b> 次（按本机记录估算）</p>
+        <button class="btn cta" id="set-save-ai">保存 AI 配置</button>
+      </section>
+
+      <section class="set-card">
+        <h3>推荐脚本与分发</h3>
+        <p class="set-note">导出 gitnote-recommend.mjs：含基于本机收藏与试用记录生成的兴趣快照，可在外部脚本/Agent 中复用 query() 与 sortItems()。</p>
+        <button class="btn cta" id="set-export-script">导出推荐脚本</button>
+      </section>
+
+      <section class="set-card">
+        <h3>关于</h3>
+        <p class="set-note">GitNote 本地优先 · 数据来自 GitHub 公开 API · 预置快照为编辑精选 · 不上传任何个人数据。</p>
+      </section>
+    </div>
+  `,t.querySelector("#set-activity").onchange=n=>void Z({activityEnabled:n.target.checked}),t.querySelector("#set-personal").onchange=n=>void Z({personalizationEnabled:n.target.checked}),t.querySelector("#set-save-ai").onclick=async()=>{const n=t.querySelector("#set-key").value.trim();n&&fe(n),await Z({ai:{baseUrl:t.querySelector("#set-base").value.trim()||"https://api.deepseek.com",model:t.querySelector("#set-model").value.trim()||"deepseek-flash",dailyBudget:Math.max(1,Number(t.querySelector("#set-budget").value)||20)}}),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:n?"AI 配置已保存（密钥仅本次会话）":"AI 配置已保存"}))},t.querySelector("#set-export").onclick=on,t.querySelector("#set-clear").onclick=rn,t.querySelector("#set-export-script").onclick=()=>{an(),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"推荐脚本已导出"}))}}async function on(){const t={};for(const a of Object.values(p))t[a]=await I(a);const e=new Blob([JSON.stringify(t,null,2)],{type:"application/json"}),n=document.createElement("a");n.href=URL.createObjectURL(e),n.download=`gitnote-backup-${new Date().toISOString().slice(0,10)}.json`,n.click(),URL.revokeObjectURL(n.href),window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:"已导出全部数据"}))}async function rn(){if(!window.confirm("确定清除本机全部 GitNote 数据？收藏、待试用与试用记录将无法恢复。"))return;const{clearAllData:t}=await tn(async()=>{const{clearAllData:e}=await Promise.resolve().then(()=>re);return{clearAllData:e}},void 0,import.meta.url);await t(),window.location.reload()}const cn=document.getElementById("feed"),qt=document.getElementById("notice"),ot=document.getElementById("toast"),L=document.getElementById("search"),ln=document.getElementById("pane-discover"),D=document.getElementById("pane-mine"),Dt=document.getElementById("pane-settings"),dn=document.querySelector(".search-wrap"),C=new je(cn);Le(t=>Re(t,C.getItems()));let Mt=0;window.addEventListener("gitnote:toast",t=>{const e=t.detail;ot.textContent=e,ot.classList.remove("hidden"),window.clearTimeout(Mt),Mt=window.setTimeout(()=>ot.classList.add("hidden"),2200)});function Rt(t){qt.textContent=t,qt.classList.remove("hidden")}let ee=!1;function ne(t){document.querySelectorAll(".main-tab").forEach(e=>e.classList.toggle("active",e.dataset.pane===t)),ln.classList.toggle("hidden",t!=="discover"),D.classList.toggle("hidden",t!=="mine"),Dt.classList.toggle("hidden",t!=="settings"),dn.style.visibility=t==="discover"?"visible":"hidden",t==="mine"&&(te(D),ee=!0),t==="settings"&&sn(Dt)}document.getElementById("mainnav").addEventListener("click",t=>{const e=t.target.closest(".main-tab");e&&ne(e.dataset.pane)});window.addEventListener("gitnote:open-settings",()=>ne("settings"));Ye(D);Se(()=>{if(ee&&!D.classList.contains("hidden")){const t=D.querySelector(".my-tab.active")?.dataset.tab??"trylist";te(D,t)}});function un(){return{language:document.getElementById("f-language").value,topic:L.value.trim().startsWith("#")?L.value.trim().slice(1):"",updatedDays:Number(document.getElementById("f-updated").value),minStars:Number(document.getElementById("f-stars").value),license:document.getElementById("f-license").value}}let G=1,Pt="";function pn(){const t=un(),e=L.value.trim(),n=de(t);return e&&!e.startsWith("#")?[e,n].filter(Boolean).join(" "):n||"stars:>=500"}async function Y(t){Pt=pn();try{const e=await pe(Pt,G);if(t==="replace")C.replace(e);else{const n=C.prependBatch(e);window.dispatchEvent(new CustomEvent("gitnote:toast",{detail:n>0?`换了一批：${n} 个新项目`:"这一批没有新项目了"}))}}catch(e){e instanceof H?(Rt("GitHub API 限额已用尽，已切换到本地预置快照（缓存 10 分钟后可重试）"),t==="replace"&&C.replace(it)):(Rt("网络请求失败，已切换到本地预置快照"),t==="replace"&&C.replace(it))}}document.getElementById("btn-batch").addEventListener("click",()=>{G+=1,Y("batch")});for(const t of["f-language","f-updated","f-stars","f-license"])document.getElementById(t).addEventListener("change",()=>{G=1,Y("replace")});let Bt=0;L.addEventListener("input",()=>{window.clearTimeout(Bt),Bt=window.setTimeout(()=>{G=1,Y("replace")},400)});document.getElementById("tabs").addEventListener("click",t=>{const e=t.target.closest(".tab");e&&(document.querySelectorAll("#tabs .tab").forEach(n=>n.classList.remove("active")),e.classList.add("active"),G=1,Y("replace"))});document.addEventListener("keydown",t=>{document.querySelector(".modal-mask")||(t.key==="/"&&document.activeElement!==L?(t.preventDefault(),L.focus()):t.key==="Escape"&&L.blur())});(async()=>(await he(),await ve(),C.replace(it)))();</script>
+  <style rel="stylesheet" crossorigin>:root{color-scheme:light;--surface: #F7F7F8;--surface-muted: #EFEFF2;--text: #171717;--text-muted: #52525B;--border: rgba(23, 23, 23, .12);--brand: #0FDC78;--brand-soft: #E5FFF2;--brand-text: #004D26;--radius: 8px;--radius-card: 12px;--radius-full: 999px;--font-sans: "SF Pro Text", "PingFang SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface: #171717;--surface-muted: #262626;--text: #E5E5E5;--text-muted: #A1A1AA;--border: rgba(229, 229, 229, .12);--brand: #32F08C;--brand-soft: #004D26;--brand-text: #E5FFF2}}*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--text);font:400 14px/20px var(--font-sans)}#app{max-width:1080px;margin:0 auto;padding:0 16px 32px}.topbar{display:flex;align-items:center;gap:16px;padding:16px 0 12px;flex-wrap:wrap}.logo{font-size:20px;margin:0;font-weight:600}.logo-dot{color:var(--brand-text);margin:0 4px}.logo-sub{color:var(--text-muted);font-size:14px;font-weight:400}.search-wrap{flex:1 1 260px}#search{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface-muted);color:var(--text);font:inherit;outline:none}#search:focus{border-color:var(--brand)}.tabs{display:flex;gap:12px}.tab{border:none;background:none;color:var(--text-muted);font:inherit;padding:4px 2px;cursor:pointer;border-bottom:2px solid transparent}.tab.active{color:var(--brand-text);font-weight:500;border-bottom-color:var(--brand)}.mainnav{display:flex;gap:4px;background:var(--surface-muted);border-radius:var(--radius-full);padding:2px}.main-tab{border:none;background:none;color:var(--text-muted);font:inherit;padding:4px 14px;border-radius:var(--radius-full);cursor:pointer}.main-tab.active{background:var(--surface);color:var(--text);font-weight:500}.filters{display:flex;gap:8px;flex-wrap:wrap;padding:8px 0 16px}.filters select{border:1px solid var(--border);border-radius:var(--radius-full);background:var(--surface);color:var(--text);padding:4px 12px;font:inherit}.btn{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text-muted);padding:4px 12px;font:inherit;cursor:pointer;white-space:nowrap}.btn:hover{border-color:var(--brand);color:var(--text)}.btn.cta{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text);font-weight:500}.notice{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-muted);color:var(--text-muted);padding:8px 12px;margin-bottom:16px}.hidden{display:none}.feed{columns:2;column-gap:12px}@media(max-width:640px){.feed{columns:1}}.batch-divider{border:none;border-top:1px dashed var(--border);margin:4px 0 12px;break-inside:avoid}.card{break-inside:avoid;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);padding:12px;margin-bottom:12px}.cover{height:88px;border:1px dashed var(--border);border-radius:var(--radius);background:var(--surface-muted);color:var(--text-muted);display:flex;align-items:center;justify-content:center;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}.title{margin:8px 0 4px;font-size:14px;font-weight:500}.title a{color:var(--text);text-decoration:none}.title a:hover{color:var(--brand-text)}.desc{margin:0;color:var(--text-muted);font-size:12px;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sig{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.sig span{font-size:12px;color:var(--text-muted)}.actions{display:flex;gap:8px}.footer{margin-top:24px;color:var(--text-muted);font-size:12px;text-align:center}.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%);background:var(--text);color:var(--surface);border-radius:var(--radius-full);padding:8px 16px;font-size:13px}.btn.ghost-danger,.btn.danger-ghost{border-color:transparent;color:var(--text-muted);background:none}.btn.ghost-danger:hover,.btn.danger-ghost:hover{color:var(--danger, #E8463A);border-color:transparent}.my-subnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.my-tab{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:var(--radius-full);padding:5px 14px;font:inherit;cursor:pointer}.my-tab.active{border-color:var(--brand);color:var(--brand-text);background:var(--brand-soft);font-weight:500}.my-subnav .export{margin-left:auto}.rows{display:flex;flex-direction:column;gap:12px}.row{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);padding:14px 16px}.row.muted{opacity:.72}.row-main{min-width:0;flex:1}.row-title{font-weight:500;font-size:14px;color:var(--text);text-decoration:none}.row-title:hover{color:var(--brand-text)}.row-desc{margin:4px 0;color:var(--text-muted);font-size:12px;line-height:18px}.row-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-muted)}.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.mini-select{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font:inherit;padding:4px 8px}.reason-input{width:100%;margin-top:6px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);font:inherit;padding:6px 10px}.abandon-reason{margin:6px 0 0;font-size:12px;color:#e8463a}.badge{display:inline-block;font-size:12px;border:1px solid var(--border);border-radius:var(--radius-full);padding:0 10px;color:var(--text-muted)}.status-pending{color:var(--text)}.status-trying{border-color:#efaa17;color:#b57700}.status-done{border-color:var(--brand);color:var(--brand-text)}.status-abandoned{border-color:#e8463a;color:#e8463a}.worked-yes{border-color:var(--brand);color:var(--brand-text)}.worked-partial{border-color:#efaa17;color:#b57700}.worked-no{border-color:#e8463a;color:#e8463a}.verdict-useful{border-color:var(--brand);color:var(--brand-text)}.verdict-case{border-color:#efaa17;color:#b57700}.verdict-not{border-color:#e8463a;color:#e8463a}.logs{display:flex;flex-direction:column;gap:12px}.log-card{border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);padding:14px 16px}.log-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.log-rating{color:#efaa17;letter-spacing:1px;font-size:13px}.log-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.log-time{font-size:12px;color:var(--text-muted);margin-left:auto}.log-cmd{margin:6px 0}.log-cmd code{font-family:var(--font-mono, ui-monospace, monospace);font-size:12px;background:var(--surface-muted);border-radius:var(--radius);padding:4px 8px;word-break:break-all}.log-blocker,.log-comment{margin:6px 0 0;font-size:13px}.log-comment{color:var(--text)}.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:16px}.metric{border:1px solid var(--border);border-radius:var(--radius-card);padding:16px;text-align:center}.metric-value{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}.metric-label{font-size:12px;color:var(--text-muted);margin-top:4px}.stat-panel{border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);padding:16px;margin-bottom:12px}.stat-panel h3{margin:0 0 12px;font-size:14px;font-weight:500}.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}.bar-label{width:56px;font-size:12px;color:var(--text-muted)}.bar-track{flex:1;height:8px;border-radius:var(--radius-full);background:var(--surface-muted);overflow:hidden}.bar-fill{height:100%;background:var(--brand);border-radius:var(--radius-full)}.bar-num{width:28px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{font-size:12px;border:1px solid var(--border);border-radius:var(--radius-full);padding:2px 12px;color:var(--text-muted)}.muted-text{color:var(--text-muted);font-size:13px;margin:0}.empty{border:1px dashed var(--border);border-radius:var(--radius-card);padding:40px 20px;text-align:center}.empty h3{margin:0 0 8px;font-size:15px}.empty p{margin:0;color:var(--text-muted);font-size:13px}.modal-mask{position:fixed;inset:0;background:#0000006b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.modal{background:var(--surface);border-radius:var(--radius-card);width:560px;max-width:100%;max-height:90vh;overflow-y:auto;padding:20px 22px;border:1px solid var(--border)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}.modal-head h2{margin:0;font-size:17px}.modal-repo{font-size:12px;color:var(--brand-text);text-decoration:none}.modal-x{border:none;background:none;font-size:22px;line-height:1;color:var(--text-muted);cursor:pointer}.field{display:block;margin-bottom:14px}.field>span,.field legend{display:block;font-size:13px;color:var(--text-muted);margin-bottom:6px}.field b{color:#e8463a;font-weight:500}.field input,.field textarea{width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-muted);color:var(--text);font:inherit;padding:8px 10px;resize:vertical}.field-row{display:flex;gap:16px}.field-row .field{flex:1}.seg{display:flex;gap:8px;flex-wrap:wrap}.seg-btn{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:var(--radius-full);padding:6px 16px;font:inherit;cursor:pointer}.seg-btn.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-text);font-weight:500}.stars{display:flex;gap:4px}.star{border:none;background:none;font-size:22px;color:var(--border);cursor:pointer;padding:0 2px}.star.on{color:#efaa17}.counter{display:block;text-align:right;font-size:12px;color:var(--text-muted);font-style:normal;margin-top:2px}.form-error{color:#e8463a;font-size:13px;margin:4px 0 12px}.modal-foot{display:flex;justify-content:flex-end;gap:8px}@media(max-width:640px){.row{flex-direction:column}.row-actions{justify-content:flex-start}.field-row{flex-direction:column;gap:0}}.detail-mask{position:fixed;inset:0;background:#00000080;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}.detail-modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);width:860px;max-width:100%;padding:24px 28px}.detail-loading{color:var(--text-muted);padding:40px 0;text-align:center}.detail-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.detail-title-wrap h2{margin:0;font-size:20px}.detail-title-wrap h2 a{color:var(--text);text-decoration:none}.detail-title-wrap h2 a:hover{color:var(--brand-text)}.detail-desc{margin:6px 0 0;color:var(--text-muted);font-size:13px}.detail-x{border:none;background:none;font-size:24px;color:var(--text-muted);cursor:pointer;line-height:1}.detail-signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:16px 0}.sig-item{border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;display:flex;flex-direction:column;gap:2px}.sig-k{font-size:12px;color:var(--text-muted)}.sig-v{font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}.detail-cmd-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}.detail-cmd{flex:1;font-family:var(--font-mono, ui-monospace, monospace);font-size:13px;background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;word-break:break-all;color:var(--text)}.detail-ai{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.ai-status{font-size:12px;color:var(--text-muted)}.ai-status a{color:var(--brand-text)}.ai-panel{border:1px solid var(--brand);background:var(--brand-soft);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}.ai-note{margin:0 0 6px;font-size:12px;color:var(--brand-text)}.ai-text{font-size:13px;line-height:20px;white-space:pre-wrap}.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.detail-hint{margin:20px 0 0;font-size:12px;color:var(--text-muted);text-align:center}.readme-body{border-top:1px solid var(--border);padding-top:16px;font-size:14px;line-height:22px}.readme-body h1,.readme-body h2,.readme-body h3,.readme-body h4{line-height:1.3;margin:20px 0 10px}.readme-body h1{font-size:22px}.readme-body h2{font-size:18px;border-bottom:1px solid var(--border);padding-bottom:6px}.readme-body h3{font-size:16px}.readme-body p{margin:10px 0}.readme-body ul,.readme-body ol{padding-left:22px;margin:10px 0}.readme-body li{margin:4px 0}.readme-body code{font-family:var(--font-mono, ui-monospace, monospace);font-size:12.5px;background:var(--surface-muted);border-radius:6px;padding:2px 6px}.readme-body pre{background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;overflow-x:auto}.readme-body pre code{background:none;padding:0}.readme-body blockquote{margin:10px 0;padding:4px 14px;border-left:3px solid var(--brand);color:var(--text-muted)}.readme-body img.md-img{max-width:100%;border-radius:var(--radius);cursor:zoom-in}.readme-body a{color:var(--brand-text)}.readme-body hr{border:none;border-top:1px solid var(--border);margin:18px 0}.lightbox{position:fixed;inset:0;background:#000000e0;z-index:60;display:flex;align-items:center;justify-content:center;padding:48px 64px}.lightbox img{max-width:100%;max-height:100%;border-radius:var(--radius)}.lb-x{position:absolute;top:16px;right:24px;background:none;border:none;color:#fff;font-size:32px;cursor:pointer}.lb-nav{position:absolute;bottom:20px;left:50%;transform:translate(-50%);display:flex;gap:16px;align-items:center;color:#fff}.lb-nav button{background:#ffffff24;border:none;color:#fff;border-radius:var(--radius-full);width:40px;height:40px;font-size:18px;cursor:pointer}.lb-count{font-size:13px;min-width:56px;text-align:center}.settings-wrap{max-width:720px;display:flex;flex-direction:column;gap:16px}.set-card{border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);padding:20px 22px}.set-card h3{margin:0 0 14px;font-size:15px}.set-row{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}.set-row:first-of-type{border-top:none}.set-row b{font-size:14px}.set-row p{margin:4px 0 0;color:var(--text-muted);font-size:12.5px;line-height:18px}.set-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand);flex-shrink:0}.set-btns{display:flex;gap:8px;flex-shrink:0}.set-note{color:var(--text-muted);font-size:12.5px;line-height:19px;margin:8px 0}.set-field{display:block;margin-bottom:12px}.set-field span{display:block;font-size:12.5px;color:var(--text-muted);margin-bottom:6px}.set-field input{width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-muted);color:var(--text);font:inherit;padding:8px 12px}.set-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}@media(max-width:640px){.detail-mask{padding:12px}.detail-modal{padding:16px}.set-grid{grid-template-columns:1fr}.set-row{flex-direction:column;align-items:flex-start;gap:10px}}</style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1 class="logo">GitNote<span class="logo-dot">·</span><span class="logo-sub">小Git书</span></h1>
+      <nav class="mainnav" id="mainnav">
+        <button class="main-tab active" data-pane="discover">发现</button>
+        <button class="main-tab" data-pane="mine">我的</button>
+        <button class="main-tab" data-pane="settings">设置</button>
+      </nav>
+      <div class="search-wrap">
+        <input id="search" type="search" placeholder="搜索项目，# 加话题（按 / 聚焦）" autocomplete="off" />
+      </div>
+    </header>
+
+    <section id="pane-discover">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-view="discover">发现</button>
+        <button class="tab" data-view="latest">最新</button>
+        <button class="tab" data-view="topics">我关注的标签</button>
+      </nav>
+
+      <div class="filters" id="filters">
+        <select id="f-language" aria-label="语言">
+          <option value="">语言</option>
+          <option>TypeScript</option>
+          <option>JavaScript</option>
+          <option>Python</option>
+          <option>Go</option>
+          <option>Rust</option>
+          <option>Java</option>
+          <option>C++</option>
+        </select>
+        <select id="f-updated" aria-label="更新时间">
+          <option value="0">不限更新</option>
+          <option value="7">近 7 天更新</option>
+          <option value="30" selected>近 30 天更新</option>
+          <option value="90">近 90 天更新</option>
+        </select>
+        <select id="f-stars" aria-label="最低 Star">
+          <option value="0">不限 Star</option>
+          <option value="100">Star ≥ 100</option>
+          <option value="500" selected>Star ≥ 500</option>
+          <option value="5000">Star ≥ 5k</option>
+        </select>
+        <select id="f-license" aria-label="许可证">
+          <option value="">许可证</option>
+          <option value="mit">MIT</option>
+          <option value="apache-2.0">Apache-2.0</option>
+          <option value="bsd-3-clause">BSD-3-Clause</option>
+          <option value="agpl-3.0">AGPL-3.0</option>
+        </select>
+        <button class="btn cta" id="btn-batch">换一批</button>
+      </div>
+
+      <div class="notice hidden" id="notice"></div>
+
+      <main class="feed" id="feed"></main>
+    </section>
+
+    <section id="pane-mine" class="hidden"></section>
+
+    <section id="pane-settings" class="hidden"></section>
+
+    <footer class="footer">
+      <span>数据来自 GitHub · 全部数据保存在本机 · 预置快照为编辑精选</span>
+    </footer>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+</body>
+</html>
