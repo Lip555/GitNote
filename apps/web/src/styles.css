@@ -721,7 +721,9 @@ h1, h2, h3 { text-wrap: balance; }
 .rank-cover {
   flex: 0 0 auto;
   width: 156px;
-  height: 104px;
+  /* 拉伸至与右侧内容同高：图下缘间隙与上缘（卡片内边距）保持一致 */
+  align-self: stretch;
+  min-height: 104px;
   border-radius: var(--radius-card);
 }
 .rank-cover .poster {
