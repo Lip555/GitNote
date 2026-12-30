@@ -196,6 +196,15 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
     </div>
   `;
   el.querySelector('.desc')!.textContent = item.desc || '暂无简介';
+  // F6 模糊搜索推荐时附带能力讲解（AI 生成或本地模板）
+  if (item.capability) {
+    const cap = document.createElement('p');
+    cap.className = 'capability';
+    const label = document.createElement('b');
+    label.textContent = '能力讲解';
+    cap.append(label, item.capability);
+    el.querySelector('.desc')!.after(cap);
+  }
   // 封面图：内置 cover_url 直接用；否则进入视口后懒取 README 截图（取到换图，没有/失败保持 poster）
   const coverImg = el.querySelector<HTMLImageElement>('.cover-img')!;
   if (item.cover_url) {

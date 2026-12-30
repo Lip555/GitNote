@@ -1,5 +1,6 @@
 import { httpFetch } from '../http';
 import { aiRemaining, consumeAiBudget, getApiKey, getSettings } from '../settings';
+import type { RepoItem } from '../types';
 
 /**
  * 可选 AI 能力（F4）：用户自备密钥，浏览器直连；密钥仅存内存。
@@ -65,6 +66,47 @@ export async function translateDescs(descs: string[]): Promise<string[]> {
   const arr = m ? (JSON.parse(m[0]) as unknown) : null;
   if (!Array.isArray(arr) || arr.length !== descs.length) throw new Error('译文格式不合法');
   return arr.map((x) => String(x));
+}
+
+/** F6 模糊搜索：把提问扩展成 2~3 个 GitHub 检索词串（1 次预算） */
+export async function expandSearchQueries(question: string): Promise<string[]> {
+  const out = await chat(
+    '你是 GitHub 项目搜索助手。把用户的中文需求提问改写成 2 个英文仓库检索词串（每个 2~4 个词、空格分隔、覆盖不同表述角度）。只输出 JSON 数组字符串（如 ["self-hosted photo backup","photo library sync"]），不输出其他内容。',
+    question,
+  );
+  const m = out.match(/\[[\s\S]*\]/);
+  const arr = m ? (JSON.parse(m[0]) as unknown) : null;
+  if (!Array.isArray(arr) || !arr.length) throw new Error('检索词格式不合法');
+  return arr.slice(0, 3).map((x) => String(x));
+}
+
+export interface AiRecommend {
+  full_name: string;
+  capability: string;
+}
+
+/** F6 模糊搜索：按提问从候选中挑最佳项目并生成能力讲解（1 次预算） */
+export async function recommendRepos(
+  question: string,
+  candidates: Array<Pick<RepoItem, 'full_name' | 'desc' | 'topics' | 'language' | 'stars'>>,
+): Promise<AiRecommend[]> {
+  const lines = candidates
+    .map((c, i) => `${i + 1}. ${c.full_name}｜${c.desc || '无简介'}｜${c.language || '-'}｜${c.topics.slice(0, 5).join(',')}｜${c.stars}★`)
+    .join('\n');
+  const out = await chat(
+    '你是开源项目选型助手。根据提问从候选列表挑出最匹配的 3~8 个项目（按匹配度降序），为每个写一句不超过 60 字的中文能力讲解（能干什么、适合谁，客观不营销）。只输出 JSON 数组字符串，元素格式 {"full_name":"仓库全名","capability":"讲解"}，仓库全名必须逐字来自候选列表，不输出其他内容。',
+    `提问：${question}\n\n候选项目：\n${lines}`,
+  );
+  const m = out.match(/\[[\s\S]*\]/);
+  const arr = m ? (JSON.parse(m[0]) as unknown) : null;
+  if (!Array.isArray(arr)) throw new Error('推荐结果格式不合法');
+  const valid = new Set(candidates.map((c) => c.full_name));
+  return arr
+    .map((x) => {
+      const o = x as { full_name?: unknown; capability?: unknown };
+      return { full_name: String(o.full_name ?? ''), capability: String(o.capability ?? '') };
+    })
+    .filter((r) => valid.has(r.full_name) && r.capability);
 }
 
 /** 把 Markdown 按段落切成 ≤limit 字符的块，不切开代码块 */

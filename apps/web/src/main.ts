@@ -1,6 +1,8 @@
 import './styles.css';
 import './db'; // 注册 IndexedDB 存储适配器（core 经 setStorage 注入）
 import { RateLimitError, buildQuery, rateLimitInfo, searchRepos } from './api/github';
+import { expandSearchQueries, recommendRepos } from './api/ai';
+import { extractQuestionTerms, isQuestionLike, localCapability, scoreRepo } from './lib/fuzzy';
 import { SNAPSHOT } from './data/snapshot';
 import { ALL_TAG, TAG_GROUPS, kwHit, type TagDef } from './data/categories';
 import { recordStars } from './data/ranking';
@@ -324,8 +326,96 @@ function queryOf(): string {
   return base || 'stars:>=500';
 }
 
+// ---- F6 模糊搜索：根据提问自动匹配推荐最佳项目（附能力讲解） ----
+const questionCache = new Map<string, RepoItem[]>();
+
+function dedupe(items: RepoItem[]): RepoItem[] {
+  const seen = new Set<number>();
+  return items.filter((it) => {
+    if (seen.has(it.id)) return false;
+    seen.add(it.id);
+    return true;
+  });
+}
+
+async function loadQuestion(q: string): Promise<void> {
+  const cached = questionCache.get(q);
+  if (cached) {
+    feed.replace(cached);
+    countEl.textContent = cached.length ? `为你推荐 ${cached.length} 个项目` : '';
+    setEmpty(cached.length === 0);
+    return;
+  }
+  notice('正在根据提问匹配最佳项目…');
+  const { query, terms } = extractQuestionTerms(q);
+  let candidates: RepoItem[] = [];
+  let aiMode = true;
+  try {
+    // AI 路线：提问 → 检索词 → GitHub 候选
+    const queries = await expandSearchQueries(q);
+    const results = await Promise.all(
+      queries.map((s) => searchRepos(`${s} stars:>=50`, 1).catch(() => ({ items: [] as RepoItem[], total: 0 }))),
+    );
+    candidates = dedupe(results.flatMap((r) => r.items));
+  } catch {
+    // 无 AI 密钥 / 额度用尽 / 接口失败：本地同义词检索 + 编辑精选快照
+    aiMode = false;
+    const local = query.length
+      ? await searchRepos([...query, 'stars:>=50'].join(' '), 1).catch(() => ({ items: [] as RepoItem[], total: 0 }))
+      : { items: [] as RepoItem[], total: 0 };
+    candidates = dedupe([...local.items, ...snapshotFor()]);
+  }
+
+  let items: RepoItem[] = [];
+  if (aiMode && candidates.length) {
+    try {
+      // AI 路线：按提问挑最佳 + 生成能力讲解
+      const ranked = await recommendRepos(q, candidates.slice(0, 24));
+      const byName = new Map(candidates.map((it) => [it.full_name, it]));
+      items = ranked.flatMap((r) => {
+        const base = byName.get(r.full_name);
+        return base ? [{ ...base, capability: r.capability }] : [];
+      });
+    } catch {
+      aiMode = false;
+    }
+  }
+  if (!items.length) {
+    // 本地打分排序 + 模板讲解；打分全空时按 Star 兜底，保证提问必有结果
+    const scored = candidates
+      .map((it) => ({ it, s: scoreRepo(it, terms) }))
+      .filter((x) => x.s > 0.5)
+      .sort((a, b) => b.s - a.s);
+    const picked: RepoItem[] = scored.length
+      ? scored.slice(0, 8).map((x) => x.it)
+      : [...candidates].sort((a, b) => b.stars - a.stars).slice(0, 8);
+    items = picked.map((it) => ({ ...it, capability: localCapability(it) }));
+  }
+  questionCache.set(q, items);
+  feed.replace(items);
+  void recordStars(items);
+  setEmpty(items.length === 0);
+  countEl.textContent = items.length ? `为你推荐 ${items.length} 个项目` : '';
+  notice(
+    items.length
+      ? aiMode
+        ? `按提问匹配出 ${items.length} 个项目，能力讲解由 AI 生成；点卡片看详情，回车可换问法`
+        : `本地模糊匹配出 ${items.length} 个项目（配置 AI 密钥可获得更准的推荐与能力讲解：设置 → AI）`
+      : '没有匹配到合适的项目，换个问法试试（比如加上使用场景或英文关键词）',
+  );
+}
+
 // ---- 加载 ----
 async function loadPage(mode: 'replace' | 'batch'): Promise<void> {
+  const typed = searchEl.value.trim();
+  if (typed && !typed.startsWith('#') && isQuestionLike(typed)) {
+    if (mode === 'batch') {
+      toast('提问推荐模式暂不支持换一批，换个问法或清空提问查看全部');
+      return;
+    }
+    await loadQuestion(typed);
+    return;
+  }
   currentQuery = queryOf();
   try {
     const { items, total } = await searchRepos(currentQuery, page);

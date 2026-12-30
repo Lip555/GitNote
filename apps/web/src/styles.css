@@ -466,6 +466,23 @@ h1, h2, h3 { text-wrap: balance; }
 .meta-like.on svg { fill: currentColor; }
 .meta-like svg { width: 18px; height: 18px; flex-shrink: 0; }
 /* 操作区固定两列（复制命令 / 项目链接），窄卡片也不会换行错位 */
+/* F6 能力讲解（模糊搜索推荐卡片） */
+.capability {
+  margin: 8px 5px 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.capability b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--brand-text);
+  font-size: 11px;
+  font-weight: 600;
+}
 .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 10px 5px 0; }
 .actions .btn { padding: 5px 13px; font-size: 13.5px; text-align: center; }
 .actions a.btn { text-decoration: none; }
@@ -1070,6 +1087,7 @@ h1, h2, h3 { text-wrap: balance; }
   .meta-author img { width: 22px; height: 22px; }
   .meta-author span { max-width: 72px; }
   .meta-like { padding: 3px 6px; }
+  .capability { margin: 8px 2px 0; padding: 7px 9px; font-size: 12px; }
   .actions { margin: 8px 2px 0; }
   .actions .btn { padding: 5px 12px; font-size: 13px; }
 }

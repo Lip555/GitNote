@@ -14,6 +14,8 @@ export interface RepoItem {
   created_at?: string;
   cover_url: string;
   source: 'snapshot' | 'github';
+  /** F6 模糊搜索推荐时附带的能力讲解（AI 生成，未配密钥时为本地模板） */
+  capability?: string;
 }
 
 /** 发现流筛选条件（F1） */
