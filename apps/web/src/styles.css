@@ -762,7 +762,15 @@ h1, h2, h3 { text-wrap: balance; }
     padding: 14px;
   }
   .rank-no { grid-column: 1; grid-row: 1; min-width: 0; font-size: clamp(14px, 1.8vw, 16px); }
-  .rank-cover { grid-column: 2; grid-row: 1 / span 3; width: 100%; height: clamp(70px, 10.5vw, 80px); }
+  .rank-cover {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    /* 拉伸至与右侧标题/简介/标签三行同高，底边与标签下边缘对齐 */
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: clamp(70px, 10.5vw, 80px);
+  }
   .rank-cover .poster { font-size: clamp(13px, 2.2vw, 15px); padding: 0 6px; }
   /* rank-main 自身不占位，标题/描述/标签直接参与卡片网格 */
   .rank-main { display: contents; }
