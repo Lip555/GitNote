@@ -694,31 +694,40 @@ h1, h2, h3 { text-wrap: balance; }
 /* ============ 榜单（涨星榜天/周/月 + 新锐） ============ */
 .rank-head { margin: 2px 0 14px; }
 .rank-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-/* 涨星榜窗口切换：天 / 周 / 月 分段控件（切到新锐榜时隐藏） */
-.rank-wins {
+/* 涨星榜合一控件：标题 + 天/周/月 嵌在同一个胶囊里 */
+.rank-rise {
   flex: 0 0 auto;
   display: inline-flex;
-  gap: 2px;
   align-items: center;
-  margin-left: 4px;
+  gap: 2px;
   padding: 3px;
   background: var(--surface-muted);
   border-radius: var(--radius-full);
+  transition: background 0.18s var(--ease);
 }
-.rank-wins.hidden { display: none; }
-.rank-wins .win {
+.rank-rise .rise-label {
+  padding: 4px 13px 4px 15px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: var(--radius-full);
+}
+.rank-rise.active { background: var(--brand-soft); }
+.rank-rise.active .rise-label { color: var(--brand-text); font-weight: 600; }
+.rank-rise .win {
   border: none;
   background: none;
   color: var(--text-muted);
   font: inherit;
   font-size: 12.5px;
-  padding: 4px 13px;
+  padding: 4px 11px;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: background 0.18s var(--ease), color 0.18s var(--ease);
 }
-.rank-wins .win:hover { color: var(--text); }
-.rank-wins .win.active { background: var(--card); color: var(--brand-text); font-weight: 600; }
+.rank-rise .win:hover { color: var(--text); }
+.rank-rise.active .win.active { background: var(--card); color: var(--brand-text); font-weight: 600; }
 .rank-note { margin: 10px 0 0; font-size: 12.5px; line-height: 18px; color: var(--text-muted); }
 .rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rank-item {
