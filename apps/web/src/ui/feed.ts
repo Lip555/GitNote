@@ -321,6 +321,19 @@ export class Feed {
     return fresh.length;
   }
 
+  /** 追加一页（无限滚动）：新批次接在瀑布流底部，只画新批次不全量重绘 */
+  appendBatch(items: RepoItem[]): number {
+    const blocked = blockedIds();
+    const fresh = items.filter((it) => !this.rendered.has(it.id) && !blocked.has(it.id));
+    if (fresh.length === 0) return 0;
+    const offset = this.items.length;
+    for (const it of fresh) this.rendered.add(it.id);
+    this.items.push(...fresh);
+    this.drawBatch(fresh, offset);
+    localizeDescs(this.root);
+    return fresh.length;
+  }
+
   /** 全量重绘（xiaogit draw 口径）：批次各自独立 masonry，分隔条落在两组之间 */
   private render(): void {
     previewObserver.disconnect();

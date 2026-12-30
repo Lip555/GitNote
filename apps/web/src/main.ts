@@ -315,6 +315,8 @@ function currentFilters(): FeedFilters {
 
 let page = 1;
 let currentQuery = '';
+let paging = false; // 分页请求进行中（换一批 / 无限加载共用防重入）
+let exhausted = false; // 已到底或出错：停止无限加载
 
 function queryOf(): string {
   const filters = currentFilters();
@@ -406,19 +408,24 @@ async function loadQuestion(q: string): Promise<void> {
 }
 
 // ---- 加载 ----
-async function loadPage(mode: 'replace' | 'batch'): Promise<void> {
+async function loadPage(mode: 'replace' | 'batch' | 'more'): Promise<void> {
   const typed = searchEl.value.trim();
   if (typed && !typed.startsWith('#') && isQuestionLike(typed)) {
     if (mode === 'batch') {
       toast('提问推荐模式暂不支持换一批，换个问法或清空提问查看全部');
       return;
     }
-    await loadQuestion(typed);
+    if (mode === 'replace') await loadQuestion(typed);
     return;
   }
+  if (mode !== 'replace') {
+    if (paging) return;
+    paging = true;
+  }
   currentQuery = queryOf();
+  const next = mode === 'replace' ? page : page + 1;
   try {
-    const { items, total } = await searchRepos(currentQuery, page);
+    const { items, total } = await searchRepos(currentQuery, next);
     if (mode === 'replace') {
       // 编辑精选快照并入线上结果（关键词/话题搜索除外），同一仓库去重（PRD F1「首批=精选快照」）
       const local = searchEl.value.trim() ? [] : localMatches(snapshotFor(), currentFilters());
@@ -429,10 +436,18 @@ async function loadPage(mode: 'replace' | 'batch'): Promise<void> {
       setEmpty(merged.length === 0);
       if (!merged.length) emptyHint();
       updateCount(local.length, total);
+      exhausted = merged.length === 0;
     } else {
+      page = next;
       setEmpty(false);
-      const added = feed.prependBatch(items);
-      toast(added > 0 ? `换了一批：${added} 个新项目` : '这一批没有新项目了');
+      if (mode === 'batch') {
+        const added = feed.prependBatch(items);
+        toast(added > 0 ? `换了一批：${added} 个新项目` : '这一批没有新项目了');
+      } else {
+        // 无限滚动：下一页接在瀑布流底部
+        feed.appendBatch(items);
+        exhausted = items.length === 0;
+      }
     }
   } catch (err) {
     if (err instanceof RateLimitError) {
@@ -442,16 +457,47 @@ async function loadPage(mode: 'replace' | 'batch'): Promise<void> {
         `GitHub 匿名接口限额已用尽${waitMin ? `，约 ${waitMin} 分钟后恢复` : ''}，已切换到本地精选快照。填入只读令牌可提到 5,000 次/小时（设置 → GitHub 访问令牌）。`,
       );
       if (mode === 'replace') feed.replace(snapshotFor());
+      else exhausted = true; // 出错暂停无限加载，切标签/搜索后恢复
     } else {
       notice('网络请求失败，已切换到本地预置快照');
       if (mode === 'replace') feed.replace(snapshotFor());
+      else exhausted = true;
     }
+  } finally {
+    if (mode !== 'replace') paging = false;
   }
+  // 追加一页后触发器仍在视口附近（一页不够填满一屏）时继续补，避免停住
+  if (mode === 'more') maybeLoadMore();
 }
 
 // ---- 事件绑定 ----
-document.getElementById('btn-batch')!.addEventListener('click', () => {
-  page += 1;
+const btnBatch = document.getElementById('btn-batch')!;
+
+// 无限滚动：滑近文档底部自动把下一页追加到瀑布流底部（按滚动距离判断，与按钮位置无关）
+function maybeLoadMore(): void {
+  if (exhausted || paging || feedEl.classList.contains('hidden')) return;
+  const typed = searchEl.value.trim();
+  if (typed && !typed.startsWith('#') && isQuestionLike(typed)) return;
+  if (!emptyEl.classList.contains('hidden')) return;
+  if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 800) return;
+  void loadPage('more');
+}
+
+let scrollTick = false;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(() => {
+      scrollTick = false;
+      maybeLoadMore();
+    });
+  },
+  { passive: true },
+);
+
+btnBatch.addEventListener('click', () => {
   void loadPage('batch');
 });
 
