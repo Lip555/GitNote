@@ -947,3 +947,58 @@ h1, h2, h3 { text-wrap: balance; }
   .privacy-modes { grid-template-columns: 1fr; }
   .account-name { display: none; }
 }
+
+/* ============ 手机端：双列瀑布流 + 导航栏/标签间距收紧 ============ */
+@media (max-width: 640px) {
+  #app { padding: 0 12px 24px; }
+
+  /* 顶栏改三行网格：Logo+账号 / 搜索 / 主导航均分，消除 flex 换行的参差空隙 */
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    border-radius: 16px;
+  }
+  .logo { grid-column: 1; grid-row: 1; font-size: 18px; }
+  .logo-sub { font-size: 13px; }
+  .account-btn { grid-column: 2; grid-row: 1; }
+  .search-wrap { grid-column: 1 / -1; grid-row: 2; }
+  .mainnav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    gap: 6px;
+  }
+  .main-tab { flex: 1 1 0; padding: 8px 0; text-align: center; }
+
+  /* 视图 Tab / 大类 / 标签行：纵向间距与胶囊内边距收紧 */
+  .tabs { margin-top: 12px; gap: 6px; }
+  .tab { padding: 6px 14px; }
+  .groups { margin-top: 10px; gap: 4px; }
+  .group { padding: 6px 14px; }
+  .tags-row { margin-top: 6px; }
+  .tags { gap: 6px; }
+  .tag { padding: 5px 14px; }
+  .filters { gap: 6px; padding: 8px 0 12px; }
+  .filters select { padding: 6px 12px; }
+
+  /* 双列瀑布流：列间距与卡片节奏 */
+  .feed-group { gap: 10px; }
+  .card { margin-bottom: 14px; }
+  .batch-divider { margin: 2px 0 16px; }
+  .cover { border-radius: 14px; }
+  .cover-name { left: 11px; bottom: 10px; font-size: 13px; }
+  .cover-stars { top: 9px; right: 9px; line-height: 22px; padding: 0 8px; }
+  .title { margin: 8px 2px 5px; font-size: 15px; }
+  .desc { margin: 0 2px 6px; font-size: 12.5px; line-height: 19px; }
+  .meta { margin: 6px 2px 0; gap: 5px 8px; font-size: 12px; }
+  /* 窄列换行后行首的「·」会像多余标点，手机端改用间距分隔 */
+  .meta > span + span::before { content: none; }
+  .meta-author img { width: 22px; height: 22px; }
+  .meta-author span { max-width: 72px; }
+  .meta-like { padding: 3px 6px; }
+  .actions { margin: 8px 2px 0; }
+  .actions .btn { padding: 5px 12px; font-size: 13px; }
+}

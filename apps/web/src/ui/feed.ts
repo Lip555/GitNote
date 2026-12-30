@@ -10,7 +10,7 @@ import {
 
 /** 瀑布流渲染（F1）：xiaogit 小卡片形态（封面即卡片）+ 行动按钮（F5）
  *  排布同 xiaogit：JS 最短列放置 + 高度估算，各列起点错开形成错落（CSS multicol 会把列顶拉平）
- *  列数随容器宽度自适应（约 240px/列，1~6 列）；批次各自独立 masonry，分隔条落在两组之间
+ *  列数随容器宽度自适应（手机端固定 2 列，桌面约 240px/列，1~6 列）；批次各自独立 masonry，分隔条落在两组之间
  *  封面预览：README 有截图优先用截图，没有则保持深灰兜底封面（进入视口才懒取） */
 
 function relTime(iso: string): string {
@@ -246,8 +246,9 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
   return el;
 }
 
-/** 列数（xiaogit 口径）：约 240px/列，1~6 列 */
+/** 列数：手机端（容器 ≤640px）固定双列瀑布流；桌面约 240px/列，1~6 列 */
 function colCount(root: HTMLElement): number {
+  if (root.clientWidth <= 640) return 2;
   return Math.min(6, Math.max(1, Math.floor((root.clientWidth + 25) / 240)));
 }
 
