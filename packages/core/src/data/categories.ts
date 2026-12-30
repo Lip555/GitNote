@@ -26,6 +26,8 @@ export interface TagGroup {
   label: string;
   /** 切到该组时套用的默认筛选 */
   defaultRelax?: { minStars?: number; updatedDays?: number };
+  /** 组内「全部」的轮换话题（每页一个 topic: 查询，GitHub 不能对限定符用 OR）；体量大的排前 */
+  allTopics?: string[];
   tags: TagDef[];
 }
 
@@ -70,8 +72,26 @@ const NOVICE_TAGS: TagDef[] = [
 ];
 
 export const TAG_GROUPS: TagGroup[] = [
-  { key: 'geek', label: '极客码农', defaultRelax: { minStars: 500, updatedDays: 30 }, tags: GEEK_TAGS },
-  { key: 'novice', label: '新手小白', defaultRelax: LIFE_RELAX, tags: NOVICE_TAGS },
+  {
+    key: 'geek',
+    label: '极客码农',
+    defaultRelax: { minStars: 500, updatedDays: 30 },
+    allTopics: [
+      'frontend', 'backend', 'llm', 'developer-tools', 'android', 'monitoring',
+      'security', 'computer-vision', 'robotics', 'awesome', 'career', 'remote-work',
+    ],
+    tags: GEEK_TAGS,
+  },
+  {
+    key: 'novice',
+    label: '新手小白',
+    defaultRelax: LIFE_RELAX,
+    allTopics: [
+      'game', 'lifestyle', 'music', 'video', 'movies', 'design', 'books',
+      'cooking', 'travel', 'photography', 'shopping', 'fitness', 'health',
+    ],
+    tags: NOVICE_TAGS,
+  },
   // 关注组用中性筛选起步，不沿用上一组的放宽值
   { key: 'follow', label: '我关注的', defaultRelax: { minStars: 0, updatedDays: 0 }, tags: [] },
 ];

@@ -199,7 +199,7 @@ function renderTags(): void {
 
 /** 标签在本地精选快照里的命中数（即时可算，不发请求） */
 function snapshotCountFor(t: TagDef): number {
-  if (!t.match.length) return SNAPSHOT.length;
+  if (!t.match.length) return groupSnapshot().length;
   return SNAPSHOT.filter((it) => {
     const hay = [...it.topics, it.full_name, it.desc].join(' ').toLowerCase();
     return t.match.some((k) => kwHit(hay, k));
@@ -265,10 +265,20 @@ tagsEl.addEventListener('click', (e) => {
 
 /** 本地快照兜底：按当前标签关键词过滤（词边界匹配，短词不误伤） */
 function snapshotFor(): RepoItem[] {
-  if (!activeTag.match.length) return SNAPSHOT;
+  if (!activeTag.match.length) return groupSnapshot();
   return SNAPSHOT.filter((it) => {
     const hay = [...it.topics, it.full_name, it.desc].join(' ').toLowerCase();
     return activeTag.match.some((k) => kwHit(hay, k));
+  });
+}
+
+/** 组内「全部」的本地快照：按组内所有标签的关键词并集过滤，两个大类内容拉开（关注组不滤） */
+function groupSnapshot(): RepoItem[] {
+  const words = activeGroup.tags.flatMap((t) => t.match);
+  if (!words.length) return SNAPSHOT;
+  return SNAPSHOT.filter((it) => {
+    const hay = [...it.topics, it.full_name, it.desc].join(' ').toLowerCase();
+    return words.some((k) => kwHit(hay, k));
   });
 }
 
@@ -318,9 +328,21 @@ let currentQuery = '';
 let paging = false; // 分页请求进行中（换一批 / 无限加载共用防重入）
 let exhausted = false; // 已到底或出错：停止无限加载
 
-function queryOf(): string {
+/** 组内「全部」的轮换话题：第 forPage 批换一个组内 topic（GitHub 不能对限定符用 OR，按页轮换最可靠）。
+ *  同一话题的 GitHub 页码按轮换周期跨批递进，翻很多页才重复到同一话题的下一页 */
+function rotationOf(forPage: number): { topic: string; ghPage: number } | null {
+  if (searchEl.value.trim() || activeTag.topic || activeTag.keyword) return null;
+  const list = activeGroup.allTopics;
+  if (!list?.length) return null;
+  const idx = (forPage - 1) % list.length;
+  return { topic: list[idx], ghPage: Math.floor((forPage - 1) / list.length) + 1 };
+}
+
+function queryOf(forPage: number): string {
   const filters = currentFilters();
   const keyword = searchEl.value.trim();
+  const rot = rotationOf(forPage);
+  if (rot) filters.topic = rot.topic;
   const base = buildQuery(filters);
   if (keyword && !keyword.startsWith('#')) return [keyword, base].filter(Boolean).join(' ');
   // 中文自定义标签没有 topic，退化为关键词搜索
@@ -422,10 +444,22 @@ async function loadPage(mode: 'replace' | 'batch' | 'more'): Promise<void> {
     if (paging) return;
     paging = true;
   }
-  currentQuery = queryOf();
-  const next = mode === 'replace' ? page : page + 1;
+  let next = mode === 'replace' ? page : page + 1;
   try {
-    const { items, total } = await searchRepos(currentQuery, next);
+    // 组内「全部」按批轮换话题；空话题跳到下一个，别把单个话题耗尽当成「到底」
+    let items: RepoItem[] = [];
+    let total = 0;
+    const rotLen = activeGroup.allTopics?.length ?? 1;
+    for (let skip = 0; ; skip++) {
+      currentQuery = queryOf(next);
+      const rot = rotationOf(next);
+      const res = await searchRepos(currentQuery, rot ? rot.ghPage : next);
+      items = res.items;
+      total = res.total;
+      if (items.length || !rot || skip >= rotLen - 1) break;
+      next += 1;
+    }
+    page = next;
     if (mode === 'replace') {
       // 编辑精选快照并入线上结果（关键词/话题搜索除外），同一仓库去重（PRD F1「首批=精选快照」）
       const local = searchEl.value.trim() ? [] : localMatches(snapshotFor(), currentFilters());
@@ -438,7 +472,6 @@ async function loadPage(mode: 'replace' | 'batch' | 'more'): Promise<void> {
       updateCount(local.length, total);
       exhausted = merged.length === 0;
     } else {
-      page = next;
       setEmpty(false);
       if (mode === 'batch') {
         const added = feed.prependBatch(items);
