@@ -982,6 +982,8 @@ h1, h2, h3 { text-wrap: balance; }
 .set-row p { margin: 4px 0 0; color: var(--text-muted); font-size: 12.5px; line-height: 18px; }
 .set-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--brand-strong); flex-shrink: 0; }
 .set-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.ai-presets { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+.ai-presets > span { color: var(--text-muted); font-size: 13px; flex-shrink: 0; }
 .set-note { color: var(--text-muted); font-size: 12.5px; line-height: 19px; margin: 8px 0; }
 .set-field { display: block; margin-bottom: 12px; }
 .set-field span { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }

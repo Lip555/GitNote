@@ -1,3 +1,4 @@
+import { testAiChat } from '../api/ai';
 import { dbGetAll, STORES } from '../db';
 import {
   aiRemaining,
@@ -13,6 +14,12 @@ import { currentUser, githubLoginUrl, IS_STATIC_MIRROR, isLoggedIn, logout } fro
 import { lastSyncAt, syncNow } from '../sync';
 
 /** F9 设置与隐私：默认关闭行为记录/个性化；AI 密钥仅内存，GitHub 令牌存本机 */
+
+/** AI 接口预设（OpenAI 兼容 chat/completions，点选后填入下方接口地址与模型） */
+const AI_PRESETS: Array<{ label: string; baseUrl: string; model: string }> = [
+  { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
+  { label: '小米 MiMo', baseUrl: 'https://api.xiaomimimo.com/v1', model: 'mimo-v2.6-flash' },
+];
 
 function esc(s: string): string {
   const div = document.createElement('div');
@@ -102,6 +109,10 @@ export function renderSettingsPage(root: HTMLElement): void {
       <section class="set-card">
         <h3>AI 能力（可选）</h3>
         <p class="set-note">AI 摘要与翻译需要你自己的密钥，浏览器直连所选接口；密钥仅存内存，刷新页面即清除，不会上传或落盘。</p>
+        <div class="ai-presets">
+          <span>接口预设</span>
+          ${AI_PRESETS.map((p, i) => `<button class="btn" data-ai-preset="${i}">${p.label}</button>`).join('')}
+        </div>
         <label class="set-field">
           <span>API Key</span>
           <input id="set-key" type="password" placeholder="${getApiKey() ? '已填写（仅本次会话）' : 'sk-…，仅保存在内存'}" autocomplete="off" />
@@ -112,7 +123,11 @@ export function renderSettingsPage(root: HTMLElement): void {
           <label class="set-field"><span>每日预算（次）</span><input id="set-budget" type="number" min="1" value="${s.ai.dailyBudget}" /></label>
         </div>
         <p class="set-note">今日剩余额度：<b id="set-remaining">${aiRemaining()}</b> 次（按本机记录估算）</p>
-        <button class="btn cta" id="set-save-ai">保存 AI 配置</button>
+        <div class="set-btns">
+          <button class="btn cta" id="set-save-ai">保存 AI 配置</button>
+          <button class="btn" id="set-test-ai">测试是否生效</button>
+        </div>
+        <p class="set-note" id="set-test-result"></p>
       </section>
 
       <section class="set-card">
@@ -132,6 +147,43 @@ export function renderSettingsPage(root: HTMLElement): void {
     void saveSettings({ activityEnabled: (e.target as HTMLInputElement).checked });
   root.querySelector<HTMLInputElement>('#set-personal')!.onchange = (e) =>
     void saveSettings({ personalizationEnabled: (e.target as HTMLInputElement).checked });
+
+  // 接口预设：点选后填入接口地址与默认模型（仍可手改）
+  root.querySelectorAll<HTMLButtonElement>('[data-ai-preset]').forEach((btn) => {
+    btn.onclick = () => {
+      const p = AI_PRESETS[Number(btn.dataset.aiPreset)];
+      if (!p) return;
+      root.querySelector<HTMLInputElement>('#set-base')!.value = p.baseUrl;
+      root.querySelector<HTMLInputElement>('#set-model')!.value = p.model;
+      window.dispatchEvent(new CustomEvent('gitnote:toast', { detail: `已填入${p.label}接口，保存后生效` }));
+    };
+  });
+
+  // 测试模型是否生效：用当前表单值（含未保存的密钥）发最小请求，不消耗每日预算
+  root.querySelector<HTMLButtonElement>('#set-test-ai')!.onclick = async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const resultEl = root.querySelector<HTMLElement>('#set-test-result')!;
+    const baseUrl = root.querySelector<HTMLInputElement>('#set-base')!.value.trim();
+    const model = root.querySelector<HTMLInputElement>('#set-model')!.value.trim();
+    const key = root.querySelector<HTMLInputElement>('#set-key')!.value.trim() || getApiKey();
+    if (!key) {
+      resultEl.textContent = '请先填写 API Key（上方输入框）再测试。';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '测试中…';
+    resultEl.textContent = '';
+    try {
+      const { reply, ms } = await testAiChat(baseUrl, model, key);
+      resultEl.textContent = `测试通过：模型 ${model} 已生效，回复「${reply}」（${ms} ms）。`;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      resultEl.textContent = `测试失败：${msg}。请检查接口地址、模型名、密钥是否正确；若浏览器报跨域错误，需换支持浏览器直连的接口。`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '测试是否生效';
+    }
+  };
 
   root.querySelector<HTMLButtonElement>('#set-save-ai')!.onclick = async () => {
     const key = root.querySelector<HTMLInputElement>('#set-key')!.value.trim();

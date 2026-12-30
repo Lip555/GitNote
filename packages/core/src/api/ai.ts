@@ -32,7 +32,8 @@ async function chat(system: string, user: string): Promise<string> {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model,
-      thinking: { type: 'disabled' },
+      // DeepSeek 系模型默认开思考，显式关闭；其他 OpenAI 兼容接口（如小米 MiMo）不传非标字段避免 400
+      ...(/deepseek/i.test(model) || /deepseek/i.test(baseUrl) ? { thinking: { type: 'disabled' } } : {}),
       temperature: 0.3,
       messages: [
         { role: 'system', content: system },
@@ -43,6 +44,31 @@ async function chat(system: string, user: string): Promise<string> {
   if (!res.ok) throw new Error(`AI 接口错误 ${res.status}`);
   const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   return data.choices?.[0]?.message?.content?.trim() ?? '';
+}
+
+export interface AiTestResult {
+  reply: string;
+  ms: number;
+}
+
+/** F9 测试 AI 配置是否生效：最小请求验证接口/模型/密钥，不消耗每日预算、不改动已保存配置 */
+export async function testAiChat(baseUrl: string, model: string, key: string): Promise<AiTestResult> {
+  if (!key) throw new NoApiKeyError();
+  const started = Date.now();
+  const res = await httpFetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({
+      model,
+      temperature: 0,
+      messages: [{ role: 'user', content: '请只回复两个字：正常' }],
+    }),
+  });
+  if (!res.ok) throw new Error(`接口返回 ${res.status}`);
+  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+  const reply = data.choices?.[0]?.message?.content?.trim();
+  if (!reply) throw new Error('接口有响应但未返回内容');
+  return { reply: reply.slice(0, 40), ms: Date.now() - started };
 }
 
 /** ≤100 字中文摘要 */
