@@ -192,6 +192,7 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
     </div>
     <div class="actions">
       <button class="btn" data-act="copy">复制命令</button>
+      <a class="btn" href="${item.html_url}" target="_blank" rel="noopener">项目链接</a>
     </div>
   `;
   el.querySelector('.desc')!.textContent = item.desc || '暂无简介';
