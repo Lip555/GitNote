@@ -721,9 +721,9 @@ h1, h2, h3 { text-wrap: balance; }
   color: var(--text-muted);
   font: inherit;
   font-size: 12.5px;
-  /* 固定 30×30：白圈为正圆，字号不变 */
-  width: 30px;
-  height: 30px;
+  /* 固定 28×28 圆圈，字号不变 */
+  width: 28px;
+  height: 28px;
   padding: 0;
   display: inline-flex;
   align-items: center;
