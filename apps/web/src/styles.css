@@ -721,9 +721,13 @@ h1, h2, h3 { text-wrap: balance; }
   color: var(--text-muted);
   font: inherit;
   font-size: 12.5px;
-  /* 白圈贴着字：收紧内边距与行高，字号不变 */
-  line-height: 1.2;
-  padding: 2px 5px;
+  /* 固定 30×30：白圈为正圆，字号不变 */
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: background 0.18s var(--ease), color 0.18s var(--ease);
