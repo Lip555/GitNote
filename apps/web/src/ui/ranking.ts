@@ -7,20 +7,23 @@ import { openDetailModal } from './detail-modal';
 import { localizeDescs, mountPreview, STAR_SVG } from './feed';
 
 /**
- * 榜单视图：涨星日榜 / 周榜 / 月榜 + 新锐榜。
+ * 榜单视图：涨星榜（天 / 周 / 月 切换）+ 新锐榜。
  * 涨星榜只展示真实观测到的窗口增量；基线未建立时明确告知还需等待多久。
  */
 
-type RankKey = WindowKey | 'young';
-
-const RANK_TABS: { key: RankKey; label: string }[] = [
-  { key: 'day', label: '涨星日榜' },
-  { key: 'week', label: '涨星周榜' },
-  { key: 'month', label: '涨星月榜' },
+const RANK_TABS: { key: 'rising' | 'young'; label: string }[] = [
+  { key: 'rising', label: '涨星榜' },
   { key: 'young', label: '新锐榜' },
 ];
 
-let active: RankKey = 'day';
+const WIN_TABS: { key: WindowKey; label: string }[] = [
+  { key: 'day', label: '天' },
+  { key: 'week', label: '周' },
+  { key: 'month', label: '月' },
+];
+
+let active: 'rising' | 'young' = 'rising';
+let win: WindowKey = 'day';
 let rootEl: HTMLElement | null = null;
 let listEl: HTMLElement | null = null;
 let noteEl: HTMLElement | null = null;
@@ -170,7 +173,7 @@ async function render(): Promise<void> {
   if (!listEl || !noteEl) return;
   listEl.innerHTML = '<p class="muted-text">正在读取…</p>';
   if (active === 'young') await renderYoung();
-  else await renderRising(active);
+  else await renderRising(win);
 }
 
 /** 挂载榜单视图（幂等，重复调用只切子 tab） */
@@ -184,6 +187,9 @@ export function mountRankView(el: HTMLElement): void {
     <div class="rank-head">
       <div class="rank-tabs" id="rank-tabs">
         ${RANK_TABS.map((t) => `<button class="tag${t.key === active ? ' active' : ''}" data-rank="${t.key}">${t.label}</button>`).join('')}
+        <span class="rank-wins${active === 'rising' ? '' : ' hidden'}" id="rank-wins">
+          ${WIN_TABS.map((t) => `<button class="win${t.key === win ? ' active' : ''}" data-win="${t.key}">${t.label}</button>`).join('')}
+        </span>
       </div>
       <p class="rank-note" id="rank-note"></p>
     </div>
@@ -194,8 +200,18 @@ export function mountRankView(el: HTMLElement): void {
   el.querySelector('#rank-tabs')!.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.tag');
     if (!btn || !btn.dataset.rank) return;
-    active = btn.dataset.rank as RankKey;
+    active = btn.dataset.rank as 'rising' | 'young';
     el.querySelectorAll('#rank-tabs .tag').forEach((t) => t.classList.toggle('active', t === btn));
+    el.querySelector('#rank-wins')!.classList.toggle('hidden', active !== 'rising');
+    void render();
+  });
+
+  // 涨星榜窗口切换：天 / 周 / 月
+  el.querySelector('#rank-wins')!.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.win');
+    if (!btn || !btn.dataset.win) return;
+    win = btn.dataset.win as WindowKey;
+    el.querySelectorAll('#rank-wins .win').forEach((t) => t.classList.toggle('active', t === btn));
     void render();
   });
 
