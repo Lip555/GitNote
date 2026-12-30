@@ -12,7 +12,7 @@ import { localizeDescs, mountPreview, STAR_SVG } from './feed';
  */
 
 const WIN_TABS: { key: WindowKey; label: string }[] = [
-  { key: 'day', label: '天' },
+  { key: 'day', label: '日' },
   { key: 'week', label: '周' },
   { key: 'month', label: '月' },
 ];
