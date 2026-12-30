@@ -507,6 +507,7 @@ void (async () => {
   feed.replace(initial);
   updateCount(initial.length, 0); // 首屏快照先显示本地计数，线上数在首次查询后补上
   void recordStars(initial);
+  void loadPage('replace'); // 自动发起首次线上查询：补上「线上 N 个结果」并把线上项目并入列表
 
   // 账号与同步：OAuth 回跳先清 gh_login 参数；未登录（无本地标记且非回跳）零后端请求
   const loginResult = new URLSearchParams(location.search).get('gh_login');
