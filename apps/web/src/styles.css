@@ -4,7 +4,6 @@
   color-scheme: light;
   --surface: #F5F5F7;
   --card: #FFFFFF;
-  --card-feed: #E9E9EE;    /* 小卡片面板：比页面底色深一档，拉开层次 */
   --surface-muted: #ECECEF;
   --text: #212128;
   --text-muted: #6A6B73;
@@ -37,7 +36,6 @@
     color-scheme: dark;
     --surface: #17181C;
     --card: #202127;
-    --card-feed: #0F1014;
     --surface-muted: #2A2B31;
     --text: #ECECEF;
     --text-muted: #9A9BA3;
@@ -299,22 +297,10 @@ h1, h2, h3 { text-wrap: balance; }
   background: var(--border);
 }
 
-/* 卡片（xiaogit 小卡片形态）：深一档面板底色，封面与文字收在圆角卡片里 */
+/* 卡片（xiaogit 小卡片形态）：无容器，封面即卡片，文字直接落在页面上 */
 .card {
-  background: var(--card-feed);
-  border-radius: var(--radius-card);
-  padding: 8px 8px 2px;
   margin-bottom: 26px;
   cursor: pointer;
-}
-/* 文字区对齐封面边缘（面板自带内边距，去掉旧的页面留白） */
-.card .title,
-.card .desc,
-.card .meta,
-.card .capability,
-.card .actions {
-  margin-left: 0;
-  margin-right: 0;
 }
 
 /* 封面：扁平圆角图 + 左下短名 + 右上星标胶囊 + 左上 hover 不感兴趣 */
@@ -365,6 +351,8 @@ h1, h2, h3 { text-wrap: balance; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 兜底 poster 已居中显示短名：没有预览图时左下角标题不再重复 */
+.cover:not(:has(.cover-img[src])) .cover-name { display: none; }
 .cover-stars {
   position: absolute;
   z-index: 1;
