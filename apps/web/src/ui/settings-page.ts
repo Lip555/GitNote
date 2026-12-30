@@ -15,10 +15,19 @@ import { lastSyncAt, syncNow } from '../sync';
 
 /** F9 设置与隐私：默认关闭行为记录/个性化；AI 密钥仅内存，GitHub 令牌存本机 */
 
-/** AI 接口预设（OpenAI 兼容 chat/completions，点选后填入下方接口地址与模型） */
+/** AI 接口预设（OpenAI 兼容 chat/completions，Claude 走 Anthropic Messages 协议；点选后填入下方接口地址与模型） */
 const AI_PRESETS: Array<{ label: string; baseUrl: string; model: string }> = [
   { label: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
   { label: '小米 MiMo', baseUrl: 'https://api.xiaomimimo.com/v1', model: 'mimo-v2.6-flash' },
+  { label: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen3.8-flash' },
+  { label: '智谱 GLM', baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-5.3-flash' },
+  { label: 'Kimi', baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k3.1-pro-highspeed' },
+  { label: '豆包', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-2-turbo-261215' },
+  { label: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-5.1' },
+  { label: 'Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai/', model: 'gemini-3.8-flash' },
+  { label: 'Claude', baseUrl: 'https://api.anthropic.com', model: 'claude-sonnet-5-6' },
+  { label: 'Grok', baseUrl: 'https://api.x.ai/v1', model: 'grok-4.7' },
+  { label: 'Ollama 本地', baseUrl: 'http://localhost:11434/v1', model: 'qwen3' },
 ];
 
 function esc(s: string): string {
@@ -108,7 +117,7 @@ export function renderSettingsPage(root: HTMLElement): void {
 
       <section class="set-card">
         <h3>AI 能力（可选）</h3>
-        <p class="set-note">AI 摘要与翻译需要你自己的密钥，浏览器直连所选接口；密钥仅存内存，刷新页面即清除，不会上传或落盘。</p>
+        <p class="set-note">AI 摘要与翻译需要你自己的密钥，浏览器直连所选接口；密钥仅存内存，刷新页面即清除，不会上传或落盘。模型名会随平台更新，可按各平台模型列表修改后点「测试是否生效」验证。</p>
         <div class="ai-presets">
           <span>接口预设</span>
           ${AI_PRESETS.map((p, i) => `<button class="btn" data-ai-preset="${i}">${p.label}</button>`).join('')}

@@ -21,29 +21,61 @@ export class BudgetExceededError extends Error {
   }
 }
 
+/** Claude（Anthropic Messages）协议识别：其接口不是 OpenAI 兼容的 chat/completions */
+function isAnthropic(baseUrl: string): boolean {
+  return /anthropic\.com/i.test(baseUrl);
+}
+
+function anthropicHeaders(key: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    'x-api-key': key,
+    'anthropic-version': '2023-06-01',
+    // 浏览器直连需显式声明，否则 Anthropic 拒绝跨域请求
+    'anthropic-dangerous-direct-browser-access': 'true',
+  };
+}
+
+/** 从两种协议的响应里取回复文本 */
+function extractReply(data: unknown, anthropic: boolean): string {
+  if (anthropic) {
+    const d = data as { content?: Array<{ text?: string }> };
+    return (d.content ?? []).map((c) => c.text ?? '').join('').trim();
+  }
+  const d = data as { choices?: Array<{ message?: { content?: string } }> };
+  return d.choices?.[0]?.message?.content?.trim() ?? '';
+}
+
 async function chat(system: string, user: string): Promise<string> {
   const key = getApiKey();
   if (!key) throw new NoApiKeyError();
   if (!consumeAiBudget()) throw new BudgetExceededError();
 
   const { baseUrl, model } = getSettings().ai;
-  const res = await httpFetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model,
-      // DeepSeek 系模型默认开思考，显式关闭；其他 OpenAI 兼容接口（如小米 MiMo）不传非标字段避免 400
-      ...(/deepseek/i.test(model) || /deepseek/i.test(baseUrl) ? { thinking: { type: 'disabled' } } : {}),
-      temperature: 0.3,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user },
-      ],
-    }),
-  });
+  const base = baseUrl.replace(/\/$/, '');
+  // Claude（Anthropic）走自家 Messages 协议，其余按 OpenAI 兼容 chat/completions
+  const res = isAnthropic(base)
+    ? await httpFetch(`${base}/v1/messages`, {
+        method: 'POST',
+        headers: anthropicHeaders(key),
+        body: JSON.stringify({ model, max_tokens: 2048, system, messages: [{ role: 'user', content: user }] }),
+      })
+    : await httpFetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          // DeepSeek 系模型默认开思考，显式关闭；其他 OpenAI 兼容接口（如小米 MiMo）不传非标字段避免 400
+          ...(/deepseek/i.test(model) || /deepseek/i.test(baseUrl) ? { thinking: { type: 'disabled' } } : {}),
+          temperature: 0.3,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        }),
+      });
   if (!res.ok) throw new Error(`AI 接口错误 ${res.status}`);
-  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  return data.choices?.[0]?.message?.content?.trim() ?? '';
+  return extractReply(await res.json(), isAnthropic(base));
 }
 
 export interface AiTestResult {
@@ -55,18 +87,24 @@ export interface AiTestResult {
 export async function testAiChat(baseUrl: string, model: string, key: string): Promise<AiTestResult> {
   if (!key) throw new NoApiKeyError();
   const started = Date.now();
-  const res = await httpFetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      messages: [{ role: 'user', content: '请只回复两个字：正常' }],
-    }),
-  });
+  const base = baseUrl.replace(/\/$/, '');
+  const res = isAnthropic(base)
+    ? await httpFetch(`${base}/v1/messages`, {
+        method: 'POST',
+        headers: anthropicHeaders(key),
+        body: JSON.stringify({ model, max_tokens: 16, messages: [{ role: 'user', content: '请只回复两个字：正常' }] }),
+      })
+    : await httpFetch(`${base}/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model,
+          temperature: 0,
+          messages: [{ role: 'user', content: '请只回复两个字：正常' }],
+        }),
+      });
   if (!res.ok) throw new Error(`接口返回 ${res.status}`);
-  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
-  const reply = data.choices?.[0]?.message?.content?.trim();
+  const reply = extractReply(await res.json(), isAnthropic(base));
   if (!reply) throw new Error('接口有响应但未返回内容');
   return { reply: reply.slice(0, 40), ms: Date.now() - started };
 }
