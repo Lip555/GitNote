@@ -10,7 +10,8 @@ import {
 
 /** 瀑布流渲染（F1）：xiaogit 小卡片形态（封面即卡片）+ 行动按钮（F5）
  *  排布同 xiaogit：JS 最短列放置 + 高度估算，各列起点错开形成错落（CSS multicol 会把列顶拉平）
- *  列数随容器宽度自适应（手机端固定 2 列，桌面约 240px/列，1~6 列）；批次各自独立 masonry，分隔条落在两组之间
+ *  列数随容器宽度自适应（手机端固定 2 列，桌面约 240px/列，1~6 列）；批次各自独立 masonry，分隔条落在两组之间；
+ *  无限滚动的追加页续画进最后一组瀑布流列（按真实列高最短列放置），与上方无缝接上
  *  封面预览：README 有截图优先用截图，没有则保持深灰兜底封面（进入视口才懒取） */
 
 function relTime(iso: string): string {
@@ -321,7 +322,7 @@ export class Feed {
     return fresh.length;
   }
 
-  /** 追加一页（无限滚动）：新批次接在瀑布流底部，只画新批次不全量重绘 */
+  /** 追加一页（无限滚动）：新卡片续画进最后一组 masonry 列，与上方瀑布流无缝接上 */
   appendBatch(items: RepoItem[]): number {
     const blocked = blockedIds();
     const fresh = items.filter((it) => !this.rendered.has(it.id) && !blocked.has(it.id));
@@ -329,7 +330,12 @@ export class Feed {
     const offset = this.items.length;
     for (const it of fresh) this.rendered.add(it.id);
     this.items.push(...fresh);
-    this.drawBatch(fresh, offset);
+    const last = this.root.lastElementChild;
+    this.drawBatch(
+      fresh,
+      offset,
+      last instanceof HTMLElement && last.classList.contains('feed-group') ? last : undefined,
+    );
     localizeDescs(this.root);
     return fresh.length;
   }
@@ -353,20 +359,36 @@ export class Feed {
     localizeDescs(this.root);
   }
 
-  /** 单批次 masonry：每张卡放进当前最矮的列（高度按封面节奏 + 标题行数估算） */
-  private drawBatch(items: RepoItem[], offset: number): void {
-    const grid = document.createElement('div');
-    grid.className = 'feed-group';
-    grid.innerHTML = '<div class="col"></div>'.repeat(this.cols);
-    this.root.append(grid);
-    const heights = new Array<number>(this.cols).fill(0);
+  /** 单批次 masonry：每张卡放进当前最矮的列（高度按封面节奏 + 标题行数估算）。
+   *  传入 grid 时续画进既有列（无限滚动）：按各列真实高度继续最短列放置，与上方瀑布流接上 */
+  private drawBatch(items: RepoItem[], offset: number, grid?: HTMLElement): void {
+    const cont = grid !== undefined;
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.className = 'feed-group';
+      grid.innerHTML = '<div class="col"></div>'.repeat(this.cols);
+      this.root.append(grid);
+    }
+    const cols = Array.from(grid.children) as HTMLElement[];
+    // 续画：列高按真实内容量（flex 拉伸使各列等高，量列不准）：末卡底边 - 列顶 + 末卡外边距
+    const heights = cols.map((c) => {
+      if (!cont) return 0;
+      const lastCard = c.lastElementChild as HTMLElement | null;
+      if (!lastCard) return 0;
+      return (
+        lastCard.getBoundingClientRect().bottom -
+        c.getBoundingClientRect().top +
+        (parseFloat(getComputedStyle(lastCard).marginBottom) || 0)
+      );
+    });
+    const unit = cont ? cols[0].clientWidth || 1 : 1;
     items.forEach((it, position) => {
       const seq = offset + position;
       const ratio = COVER_RHYTHM[seq % COVER_RHYTHM.length];
       const col = heights.indexOf(Math.min(...heights));
       // 高度估算（xiaogit 口径）：封面高宽比 + 文字区（标题长换行更多）
-      heights[col] += ratio + (it.full_name.length > 16 ? 0.65 : 0.55);
-      (grid.children[col] as HTMLElement).append(cardEl(it, seq));
+      heights[col] += (ratio + (it.full_name.length > 16 ? 0.65 : 0.55)) * unit;
+      cols[col].append(cardEl(it, seq));
     });
   }
 }
