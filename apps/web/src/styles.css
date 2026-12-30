@@ -692,7 +692,7 @@ h1, h2, h3 { text-wrap: balance; }
 .follow-custom input:focus { border-color: var(--brand); background: var(--card); outline: none; }
 
 /* ============ 榜单（涨星榜天/周/月 + 新锐） ============ */
-.rank-head { margin: 2px 0 14px; }
+.rank-head { margin: 16px 0 14px; }
 .rank-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 /* 涨星榜合一控件：标题 + 天/周/月 嵌在同一个胶囊里 */
 .rank-rise {
