@@ -699,7 +699,7 @@ h1, h2, h3 { text-wrap: balance; }
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   padding: 3px;
   background: var(--surface-muted);
   border-radius: var(--radius-full);
@@ -721,7 +721,9 @@ h1, h2, h3 { text-wrap: balance; }
   color: var(--text-muted);
   font: inherit;
   font-size: 12.5px;
-  padding: 4px 11px;
+  /* 白圈贴着字：收紧内边距与行高，字号不变 */
+  line-height: 1.2;
+  padding: 2px 5px;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: background 0.18s var(--ease), color 0.18s var(--ease);
