@@ -1,6 +1,6 @@
 import type { RepoItem } from '../types';
 import { translateDescs } from '../api/ai';
-import { getPreviewImage } from '../api/github';
+import { getPreviewImage, getReadmeZhBrief } from '../api/github';
 import {
   blockedIds,
   blockProject,
@@ -112,12 +112,33 @@ export function mountPreview(coverEl: HTMLElement, fullName: string): void {
   previewObserver.observe(coverEl);
 }
 
-// ---- 中文简介自动中译（发现流与榜单共用）：英文描述整批一次 AI 调用（只耗 1 次额度），失败保留原文 ----
+// ---- 简介中文化（发现流与榜单共用）：README 中文页优先，英文描述整批一次 AI 调用（只耗 1 次额度），失败保留原文 ----
 const zhDescCache = new Map<string, string>();
+/** README 中文页简介按仓库去重（含无中文页的负结果），重排重建卡片不重复请求 */
+const zhBriefCache = new Map<string, Promise<string | null>>();
+
+function zhBriefOf(fullName: string): Promise<string | null> {
+  let p = zhBriefCache.get(fullName);
+  if (!p) {
+    p = getReadmeZhBrief(fullName).catch(() => null);
+    zhBriefCache.set(fullName, p);
+  }
+  return p;
+}
+
+/** 简介优先取项目 README 中文页的一句话中文简介，取到就替换（快照中文简介也让位） */
+async function patchZhBrief(el: HTMLElement, fullName: string): Promise<void> {
+  const brief = await zhBriefOf(fullName);
+  if (!brief || !el.isConnected) return;
+  el.dataset.zh = '1'; // AI 翻译回落不再覆盖 README 中文简介
+  el.textContent = brief;
+}
 
 export function localizeDescs(root: HTMLElement): void {
   const pending: { el: HTMLElement; desc: string }[] = [];
   for (const el of root.querySelectorAll<HTMLElement>('.desc, .rank-desc')) {
+    const repo = el.dataset.repo || el.closest<HTMLElement>('[data-repo]')?.dataset.repo || '';
+    if (repo) void patchZhBrief(el, repo);
     const desc = el.textContent?.trim() ?? '';
     if (!desc || desc === '暂无简介' || /[\u4e00-\u9fa5]/.test(desc)) continue;
     const cached = zhDescCache.get(desc);
@@ -132,7 +153,7 @@ export function localizeDescs(root: HTMLElement): void {
     .then((zh) => {
       pending.forEach((p, i) => {
         zhDescCache.set(p.desc, zh[i]);
-        if (p.el.isConnected) p.el.textContent = zh[i];
+        if (p.el.isConnected && p.el.dataset.zh !== '1') p.el.textContent = zh[i];
       });
     })
     .catch(() => {
@@ -144,6 +165,7 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
   const el = document.createElement('article');
   el.className = 'card';
   el.dataset.id = String(item.id);
+  el.dataset.repo = item.full_name; // 简介增强（README 中文页）按仓库取
   // xiaogit 小卡片：封面即卡片（节奏高宽比 + 兜底 poster + 渐变压字 + 星标胶囊 + hover 不感兴趣）
   const owner = item.full_name.split('/')[0];
   const shortName = item.full_name.split('/').pop() ?? item.full_name;

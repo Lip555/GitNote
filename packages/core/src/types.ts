@@ -2,7 +2,7 @@
 export interface RepoItem {
   id: number;
   full_name: string;
-  /** 一句话简介：快照为编辑撰写中文，API 来源为仓库描述原文 */
+  /** 一句话简介：优先项目 README 中文页简介，回落快照编辑中文 / 仓库描述原文（可选 AI 翻译） */
   desc: string;
   html_url: string;
   topics: string[];

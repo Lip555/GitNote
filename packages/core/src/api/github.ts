@@ -1,7 +1,7 @@
 import type { FeedFilters, RepoDetail, RepoItem } from '../types';
 import { dbGet, dbPut, STORES } from '../db';
 import { httpFetch } from '../http';
-import { extractPreviewImage } from '../lib/readme';
+import { extractChineseBrief, extractPreviewImage, findChineseReadmePath } from '../lib/readme';
 import { getGithubToken } from '../settings';
 import { isLoggedIn } from './account';
 import { getApiBase } from './base';
@@ -294,4 +294,66 @@ export async function getPreviewImage(fullName: string): Promise<string | null> 
   }
   await jsonSet(key, '');
   return null;
+}
+
+// ---- 卡片中文简介（README 中文选项页面优先） ----
+
+/** raw CDN 拉取仓库文件：null=网络错误（不缓存），''=确认没有该文件 */
+async function fetchRawText(fullName: string, path: string): Promise<string | null> {
+  const p = path.replace(/^\.\//, '').split(/[?#]/)[0];
+  if (!p) return '';
+  let url: string;
+  if (/^https?:\/\//i.test(p)) {
+    const raw = p.match(/^https?:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\/(.+)$/i);
+    const blob = p.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/([^/]+)\/(.+)$/i);
+    if (raw) url = `https://raw.githubusercontent.com/${raw[1]}/${raw[2]}/${raw[3]}`;
+    else if (blob) url = `https://raw.githubusercontent.com/${blob[1]}/${blob[2]}/${blob[3]}`;
+    else return ''; // 外站链接不算
+  } else {
+    url = `https://raw.githubusercontent.com/${fullName}/HEAD/${p}`;
+  }
+  let res: Response;
+  try {
+    res = await httpFetch(url, { signal: AbortSignal.timeout(8000) });
+  } catch {
+    return null;
+  }
+  if (!res.ok) return '';
+  return await res.text();
+}
+
+/**
+ * 卡片中文简介：优先项目 README 的中文选项页面（README.zh-CN.md、简体中文链接等），
+ * 主 README 本身是中文也可直接用；走 raw CDN 不占 API 额度。
+ * 无中文简介返回 null（含负缓存，瀑布流重复渲染不重复请求）；网络错误不缓存。
+ */
+export async function getReadmeZhBrief(fullName: string): Promise<string | null> {
+  const key = `zh-brief:v1:${fullName}`;
+  const cached = await jsonGet<string>(key);
+  if (cached !== null) return cached || null;
+
+  let main = '';
+  for (const name of ['README.md', 'readme.md']) {
+    const text = await fetchRawText(fullName, name);
+    if (text === null) return null; // 网络错误：不缓存，下次重试
+    if (text) {
+      main = text;
+      break;
+    }
+  }
+  if (!main) {
+    await jsonSet(key, '');
+    return null;
+  }
+
+  let brief = '';
+  const zhPath = findChineseReadmePath(main);
+  if (zhPath) {
+    const zh = await fetchRawText(fullName, zhPath);
+    if (zh === null) return null; // 中文页网络错误：不缓存
+    if (zh) brief = extractChineseBrief(zh);
+  }
+  if (!brief) brief = extractChineseBrief(main);
+  await jsonSet(key, brief);
+  return brief || null;
 }

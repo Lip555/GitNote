@@ -213,3 +213,96 @@ export function renderMarkdown(md: string, fullName: string, branch: string): st
   flushParagraph(para);
   return out.join('\n');
 }
+
+// ---- 卡片中文简介提取（README 中文选项页面优先） ----
+
+const CJK_RE = /[\u4e00-\u9fa5]/g;
+/** 徽章：[![alt](img)](link) 形态整体不算正文 */
+const BADGE_RE = /\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g;
+/** 语言切换行里的链接多指向各语言 README */
+const LANG_LINK_RE = /\.(md|markdown)(\)|\s|$)|[./](zh|cn|ja|ko|en|ru|es|fr|de|pt)([./_)]|$)/i;
+
+/** 从主 README 找「中文选项页面」链接（简体中文/中文/zh-CN/README.zh-CN.md 等），返回路径或 raw/blob URL */
+export function findChineseReadmePath(md: string): string | null {
+  const hits: Array<{ href: string; score: number }> = [];
+  const consider = (text: string, href: string): void => {
+    const h = href.trim().split(/\s/)[0].replace(/^\.\//, '').split(/[?#]/)[0];
+    if (!h || /^(#|mailto:)/i.test(h) || /\.(png|jpe?g|gif|svg|webp|mp4|webm)(\)|$)/i.test(h)) return;
+    const textHit = /简体|繁體|繁体|中文|Chinese/i.test(text);
+    const hrefHit = /README\.(zh|cn)|zh[-_](CN|TW|HK|Hans|Hant)|[./]zh([./_)]|$)|[./]cn([./_)]|$)/i.test(h);
+    if (!textHit && !hrefHit) return;
+    let score = textHit && hrefHit ? 3 : 2;
+    if (/简体|zh[-_](CN|Hans)/i.test(`${text} ${h}`)) score += 1;
+    hits.push({ href: h, score });
+  };
+  for (const m of md.matchAll(/\[([^\]]{0,40})\]\(\s*([^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g)) {
+    consider(m[1], m[2]);
+  }
+  for (const m of md.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([^<]{0,40})</gi)) {
+    consider(m[2], m[1]);
+  }
+  hits.sort((a, b) => b.score - a.score);
+  return hits[0]?.href ?? null;
+}
+
+function stripInline(s: string): string {
+  return s
+    .replace(BADGE_RE, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;/gi, ' ')
+    .replace(/[`*_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function truncateBrief(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const cuts = ['，', '。', '、', '；', '：'].map((p) => head.lastIndexOf(p));
+  const cut = Math.max(...cuts);
+  return `${(cut >= 20 ? head.slice(0, cut + 1) : head).replace(/[，、；：。\s]+$/, '')}…`;
+}
+
+/**
+ * 从 README / 中文页提取一句话简介：
+ * 跳过徽章、图片、标题、表格、代码块、HTML 块与语言切换行，取第一段中文正文，≤60 字。
+ * 无合适段落返回 ''（调用方回落仓库描述）。
+ */
+export function extractChineseBrief(md: string): string {
+  const lines = md.replace(/\r\n/g, '\n').split('\n');
+  let inFence = false;
+  let para: string[] = [];
+  const take = (): string | null => {
+    const text = stripInline(para.join(' '));
+    para = [];
+    if (!text) return null;
+    const cjk = (text.match(CJK_RE) ?? []).length;
+    const letters = text.replace(/[^A-Za-z一-龥]/g, '').length;
+    if (cjk < 4 || cjk < letters * 0.5) return null;
+    return truncateBrief(text, 60);
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (/^(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      const done = take();
+      if (done) return done;
+      continue;
+    }
+    if (inFence) continue;
+    // 空行收段；标题/表格/引用/HTML/语言切换行/纯链接行各成一段跳过
+    const links = line.match(/\[[^\]]*\]\([^)\s]+[^)]*\)/g) ?? [];
+    const langLinks = links.filter((l) => LANG_LINK_RE.test(l)).length;
+    const outside = line
+      .replace(/\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/[^A-Za-z0-9一-龥]/g, '');
+    if (!line || /^(#{1,6}\s|<|>|\||[-*=+~]{3,}\s*$)/.test(line) || langLinks >= 2 || !outside) {
+      const done = take();
+      if (done) return done;
+      continue;
+    }
+    para.push(line.replace(/^(?:[-*+]|\d+\.)\s+/, ''));
+  }
+  return take() ?? '';
+}
