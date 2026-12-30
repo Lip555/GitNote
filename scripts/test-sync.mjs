@@ -37,15 +37,15 @@ const doc = (version, updated_at, p) => ({ version, updated_at, payload: payload
 
 // 2) 分歧：逐条并集 + LWW
 {
-  const server = doc(5, 100, { trylist: [{ id: 'a', updated_at: 10 }, { id: 'b', updated_at: 20 }] });
+  const server = doc(5, 100, { collections: [{ id: 'a', added_at: 10, note: '' }, { id: 'b', added_at: 20, note: 'old' }] });
   const merged = mergeSync(server, {
     base_version: 4,
     updated_at: 300,
-    payload: payload({ trylist: [{ id: 'b', updated_at: 25, status: 'ing' }, { id: 'c', updated_at: 30 }] }),
+    payload: payload({ collections: [{ id: 'b', added_at: 25, note: 'new' }, { id: 'c', added_at: 30, note: '' }] }),
   });
-  const ids = merged.payload.trylist.map((x) => x.id).sort().join(',');
-  const b = merged.payload.trylist.find((x) => x.id === 'b');
-  ok('分歧并集 + LWW 取新', merged.version === 6 && ids === 'a,b,c' && b.status === 'ing', `ids=${ids}`);
+  const ids = merged.payload.collections.map((x) => x.id).sort().join(',');
+  const b = merged.payload.collections.find((x) => x.id === 'b');
+  ok('分歧并集 + LWW 取新', merged.version === 6 && ids === 'a,b,c' && b.note === 'new', `ids=${ids}`);
 }
 
 // 3) prefs 随文档时间戳 LWW
@@ -58,8 +58,8 @@ const doc = (version, updated_at, p) => ({ version, updated_at, payload: payload
 
 // 4) 空服务端首次写入
 {
-  const merged = mergeSync(null, { base_version: 0, updated_at: 1, payload: payload({ trylogs: [{ id: 'l1', created_at: 1 }] }) });
-  ok('首写入 base=0 fast-forward', merged.version === 1 && merged.payload.trylogs.length === 1);
+  const merged = mergeSync(null, { base_version: 0, updated_at: 1, payload: payload({ collections: [{ id: 'c1', added_at: 1 }] }) });
+  ok('首写入 base=0 fast-forward', merged.version === 1 && merged.payload.collections.length === 1);
 }
 
 // ---- 端到端：伪造会话走 HTTP ----
@@ -115,7 +115,6 @@ try {
       updated_at: 1000,
       payload: payload({
         collections: [{ id: 'c1', added_at: 1, note: '' }],
-        trylist: [{ id: 't1', repo: 'a/b', status: 'todo', updated_at: 10 }],
         followTags: [{ id: 'f1', label: '前端', topic: 'frontend', custom: true }],
         prefs: { lastGroup: 'follow' },
       }),
@@ -130,11 +129,11 @@ try {
     body: JSON.stringify({
       base_version: 1,
       updated_at: 2000,
-      payload: payload({ trylist: [{ id: 't1', repo: 'a/b', status: 'ing', updated_at: 20 }] }),
+      payload: payload({ followTags: [{ id: 'f1', label: '前端', topic: 'frontend', custom: true, updated_at: 20 }] }),
     }),
   });
   const d2 = await put2.json();
-  ok('E2E fast-forward 删除传播', d2.version === 2 && d2.payload.collections.length === 0 && d2.payload.trylist[0].status === 'ing');
+  ok('E2E fast-forward 删除传播', d2.version === 2 && d2.payload.collections.length === 0 && d2.payload.followTags[0].updated_at === 20);
 
   const put3 = await fetch(`${base}/sync`, {
     method: 'PUT',
@@ -142,16 +141,16 @@ try {
     body: JSON.stringify({
       base_version: 0,
       updated_at: 3000,
-      payload: payload({ trylist: [{ id: 't1', repo: 'a/b', status: 'done', updated_at: 30 }, { id: 't2', repo: 'c/d', status: 'todo', updated_at: 5 }] }),
+      payload: payload({ collections: [{ id: 'c1', added_at: 30, note: 'done' }, { id: 'c2', added_at: 5, note: '' }] }),
     }),
   });
   const d3 = await put3.json();
-  const t1 = d3.payload.trylist.find((x) => x.id === 't1');
-  ok('E2E 分歧并集 LWW', d3.version === 3 && d3.payload.trylist.length === 2 && t1.status === 'done');
+  const c1 = d3.payload.collections.find((x) => x.id === 'c1');
+  ok('E2E 分歧并集 LWW', d3.version === 3 && d3.payload.collections.length === 2 && c1.note === 'done');
 
   const get = await fetch(`${base}/sync`, { headers: { Cookie: cookie } });
   const dg = await get.json();
-  ok('E2E GET /sync 返回合并结果', get.status === 200 && dg.version === 3 && dg.payload.trylist.length === 2);
+  ok('E2E GET /sync 返回合并结果', get.status === 200 && dg.version === 3 && dg.payload.collections.length === 2);
 
   const noAuth = await fetch(`${base}/sync`);
   ok('E2E 无 Cookie 401', noAuth.status === 401);

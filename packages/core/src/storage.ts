@@ -5,8 +5,6 @@
 export const STORES = {
   cache: 'cache',
   collections: 'collections',
-  trylist: 'trylist',
-  trylog: 'trylog',
   blocks: 'blocks',
   settings: 'settings',
   activity: 'activity',

@@ -1,10 +1,10 @@
-import type { Collection, TryLog, TrylistEntry } from '@gitnote/core/types';
+import type { Collection } from '@gitnote/core/types';
 import type { FollowTag } from '@gitnote/core/settings';
 
 /**
  * 同步协议与合并规则（整包 + version）。
  *
- * 隐私白名单：只含 collections / trylist / trylogs / followTags / prefs，
+ * 隐私白名单：只含 collections / followTags / prefs，
  * 不同步浏览行为、停留时长、AI 密钥、GitHub 令牌、屏蔽列表。
  *
  * 合并规则：
@@ -19,8 +19,6 @@ export interface SyncPrefs {
 
 export interface SyncPayload {
   collections: Collection[];
-  trylist: TrylistEntry[];
-  trylogs: TryLog[];
   followTags: FollowTag[];
   prefs: SyncPrefs;
 }
@@ -32,7 +30,7 @@ export interface SyncDoc {
 }
 
 export function emptyPayload(): SyncPayload {
-  return { collections: [], trylist: [], trylogs: [], followTags: [], prefs: { lastGroup: 'geek' } };
+  return { collections: [], followTags: [], prefs: { lastGroup: 'geek' } };
 }
 
 function itemTs(x: { id: string }): number {
@@ -65,8 +63,6 @@ export function mergeSync(
       updated_at: incoming.updated_at,
       payload: {
         collections: p.collections ?? [],
-        trylist: p.trylist ?? [],
-        trylogs: p.trylogs ?? [],
         followTags: p.followTags ?? [],
         prefs: p.prefs ?? base.payload.prefs,
       },
@@ -79,8 +75,6 @@ export function mergeSync(
     updated_at: Math.max(base.updated_at, incoming.updated_at),
     payload: {
       collections: unionLww(base.payload.collections, p.collections ?? []),
-      trylist: unionLww(base.payload.trylist, p.trylist ?? []),
-      trylogs: unionLww(base.payload.trylogs, p.trylogs ?? []),
       followTags: unionLww(base.payload.followTags, p.followTags ?? []),
       prefs: newerIncoming ? (p.prefs ?? base.payload.prefs) : base.payload.prefs,
     },

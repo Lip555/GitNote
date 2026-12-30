@@ -2,15 +2,13 @@ import type { RepoItem } from '../types';
 import { translateDescs } from '../api/ai';
 import { getPreviewImage } from '../api/github';
 import {
-  addToTrylist,
   blockedIds,
   blockProject,
   collectedIds,
-  inTrylistIds,
   toggleCollection,
 } from '../store';
 
-/** 瀑布流渲染（F1）：xiaogit 小卡片形态（封面即卡片）+ 行动按钮（F5/F6）
+/** 瀑布流渲染（F1）：xiaogit 小卡片形态（封面即卡片）+ 行动按钮（F5）
  *  排布同 xiaogit：JS 最短列放置 + 高度估算，各列起点错开形成错落（CSS multicol 会把列顶拉平）
  *  列数随容器宽度自适应（约 240px/列，1~6 列）；批次各自独立 masonry，分隔条落在两组之间
  *  封面预览：README 有截图优先用截图，没有则保持深灰兜底封面（进入视口才懒取） */
@@ -171,7 +169,6 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
       <button class="meta-like" data-act="collect" title="收藏">${STAR_SVG}<span class="meta-like-t">收藏</span></button>
     </div>
     <div class="actions">
-      <button class="btn cta" data-act="trylist">加入待试用</button>
       <button class="btn" data-act="copy">复制命令</button>
     </div>
   `;
@@ -194,25 +191,13 @@ function cardEl(item: RepoItem, seq: number): HTMLElement {
     openDetail?.(item);
   });
 
-  const tryBtn = el.querySelector<HTMLButtonElement>('[data-act="trylist"]')!;
   const collectBtn = el.querySelector<HTMLButtonElement>('[data-act="collect"]')!;
   const setCollectUI = (on: boolean): void => {
     collectBtn.classList.toggle('on', on);
     collectBtn.querySelector('.meta-like-t')!.textContent = on ? '已收藏' : '收藏';
   };
 
-  if (inTrylistIds().has(item.id)) {
-    tryBtn.textContent = '已加入待试用';
-    tryBtn.disabled = true;
-  }
   setCollectUI(collectedIds().has(item.id));
-
-  tryBtn.onclick = async () => {
-    await addToTrylist(refOf(item));
-    tryBtn.textContent = '已加入待试用';
-    tryBtn.disabled = true;
-    toast('已加入待试用清单');
-  };
 
   collectBtn.onclick = async () => {
     const added = await toggleCollection(refOf(item));

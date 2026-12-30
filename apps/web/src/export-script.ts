@@ -1,4 +1,4 @@
-import { getCollections, getTrylogs } from './store';
+import { getCollections } from './store';
 
 /**
  * 导出可独立运行的推荐脚本（M3，对齐 xiaogit 导出格式）：
@@ -13,10 +13,6 @@ function interestSnapshot(): { languages: string[]; keywords: string[] } {
     if (lang) langCount.set(lang, (langCount.get(lang) ?? 0) + w);
   };
   for (const c of getCollections()) bump(c.language, 1);
-  for (const log of getTrylogs()) {
-    // 「值得用」权重更高
-    bump(log.project.language, log.verdict === 'useful' ? 3 : 1);
-  }
   const languages = [...langCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([l]) => l);
 
   // 从项目全名提取稳定关键词（owner/repo 的 repo 段），过滤停用词

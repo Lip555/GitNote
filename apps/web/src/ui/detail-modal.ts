@@ -1,10 +1,8 @@
 import { getReadme, getRepoDetail, RateLimitError, rateLimitInfo } from '../api/github';
 import { BudgetExceededError, NoApiKeyError, summarizeRepo, translateReadmeFull } from '../api/ai';
 import {
-  addToTrylist,
   blockProject,
   collectedIds,
-  inTrylistIds,
   toggleCollection,
 } from '../store';
 import { recordActivity } from '../activity';
@@ -67,7 +65,7 @@ export function openDetailModal(start: RepoItem, list: RepoItem[]): void {
   document.addEventListener('keydown', onKey, { signal });
 
   function onKey(e: KeyboardEvent): void {
-    if (document.querySelector('.modal-mask')) return; // 试用记录弹窗打开时不响应
+    if (document.querySelector('.modal-mask')) return; // 通用弹窗（如关注标签）打开时不响应
     if (e.key === 'Escape') {
       if (document.querySelector('.lightbox')) closeLightbox();
       else closeDetail();
@@ -123,7 +121,6 @@ export function openDetailModal(start: RepoItem, list: RepoItem[]): void {
     const branch = detail.default_branch || 'main';
     const mdHtml = readme ? renderMarkdown(readme, item.full_name, branch) : '<p class="muted-text">该仓库暂无 README。</p>';
     const cmd = extractInstallCommand(readme) || '';
-    const alreadyTry = inTrylistIds().has(item.id);
     const collected = collectedIds().has(item.id);
 
     box.innerHTML = `
@@ -157,7 +154,6 @@ export function openDetailModal(start: RepoItem, list: RepoItem[]): void {
       <div class="ai-panel hidden" data-ai-panel></div>
 
       <div class="detail-actions">
-        <button class="btn cta" data-act="trylist" ${alreadyTry ? 'disabled' : ''}>${alreadyTry ? '已加入待试用' : '加入待试用'}</button>
         <button class="btn" data-act="collect">${collected ? '已收藏' : '收藏'}</button>
         <button class="btn" data-act="share-url">复制地址</button>
         <button class="btn" data-act="share-agent">分享给 AI 助手</button>
@@ -183,12 +179,6 @@ export function openDetailModal(start: RepoItem, list: RepoItem[]): void {
       void navigator.clipboard.writeText(cmd).then(() => toast('已复制安装命令'));
     });
 
-    box.querySelector('[data-act="trylist"]')!.addEventListener('click', async (e) => {
-      await addToTrylist(refOf(item));
-      (e.target as HTMLButtonElement).textContent = '已加入待试用';
-      (e.target as HTMLButtonElement).disabled = true;
-      toast('已加入待试用清单');
-    });
     box.querySelector('[data-act="collect"]')!.addEventListener('click', async (e) => {
       const added = await toggleCollection(refOf(item));
       (e.target as HTMLButtonElement).textContent = added ? '已收藏' : '收藏';

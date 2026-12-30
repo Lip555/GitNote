@@ -62,7 +62,7 @@ export function renderSettingsPage(root: HTMLElement): void {
           <input type="checkbox" id="set-personal" ${s.personalizationEnabled ? 'checked' : ''} />
         </label>
         <div class="set-row">
-          <div><b>数据管理</b><p>收藏、待试用、试用记录、屏蔽与设置均保存在此浏览器。</p></div>
+          <div><b>数据管理</b><p>收藏、屏蔽与设置均保存在此浏览器。</p></div>
           <div class="set-btns">
             <button class="btn" id="set-export">导出全部数据</button>
             <button class="btn danger-ghost" id="set-clear">一键清除</button>
@@ -75,11 +75,11 @@ export function renderSettingsPage(root: HTMLElement): void {
         <div class="privacy-modes">
           <div class="mode-item">
             <b>模式一 · 纯本地（默认）</b>
-            <p>收藏、待试用、试用记录、屏蔽与设置全部保存在此浏览器（IndexedDB），应用不发出任何上传请求。清除浏览器数据会一并丢失，建议用「导出全部数据」定期备份。</p>
+            <p>收藏、屏蔽与设置全部保存在此浏览器（IndexedDB），应用不发出任何上传请求。清除浏览器数据会一并丢失，建议用「导出全部数据」定期备份。</p>
           </div>
           <div class="mode-item">
             <b>模式二 · 登录云同步</b>
-            <p>登录后仅同步<b>白名单数据</b>：收藏、待试用、试用记录、关注标签、筛选偏好。永不同步：浏览行为与停留时长、AI 密钥、GitHub 令牌、屏蔽列表（只属于本机）。</p>
+            <p>登录后仅同步<b>白名单数据</b>：收藏、关注标签、筛选偏好。永不同步：浏览行为与停留时长、AI 密钥、GitHub 令牌、屏蔽列表（只属于本机）。</p>
           </div>
         </div>
         <p class="set-note">无论哪种模式：写入都先落本地，同步只在后台尽力而为；退出登录后本机数据保留，随时回到纯本地模式。</p>
@@ -117,7 +117,7 @@ export function renderSettingsPage(root: HTMLElement): void {
 
       <section class="set-card">
         <h3>推荐脚本与分发</h3>
-        <p class="set-note">导出 gitnote-recommend.mjs：含基于本机收藏与试用记录生成的兴趣快照，可在外部脚本/Agent 中复用 query() 与 sortItems()。</p>
+        <p class="set-note">导出 gitnote-recommend.mjs：含基于本机收藏生成的兴趣快照，可在外部脚本/Agent 中复用 query() 与 sortItems()。</p>
         <button class="btn cta" id="set-export-script">导出推荐脚本</button>
       </section>
 
@@ -230,7 +230,7 @@ async function exportAll(): Promise<void> {
 }
 
 async function clearAll(): Promise<void> {
-  if (!window.confirm('确定清除本机全部 GitNote 数据？收藏、待试用与试用记录将无法恢复。')) return;
+  if (!window.confirm('确定清除本机全部 GitNote 数据？收藏与设置将无法恢复。')) return;
   const { clearAllData } = await import('../db');
   await clearAllData();
   window.location.reload();

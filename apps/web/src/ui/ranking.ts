@@ -1,7 +1,7 @@
 import { rateLimitInfo, searchYoungRepos } from '../api/github';
 import { labelsFor } from '../data/categories';
 import { WINDOWS, computeRising, computeYoung, recordStars, type WindowKey } from '../data/ranking';
-import { addToTrylist, collectedIds, inTrylistIds, toggleCollection } from '../store';
+import { collectedIds, toggleCollection } from '../store';
 import type { RepoItem } from '../types';
 import { openDetailModal } from './detail-modal';
 import { localizeDescs, mountPreview, STAR_SVG } from './feed';
@@ -61,7 +61,6 @@ function rowHtml(no: number, item: RepoItem, gain: string, unit: string, subs: s
   const owner = item.full_name.split('/')[0];
   const shortName = item.full_name.split('/').pop() ?? item.full_name;
   const collected = collectedIds().has(item.id);
-  const inTry = inTrylistIds().has(item.id);
   // 封面：截图预览（懒加载），没有截图保持深灰短名 poster（与发现流小卡片同语言）
   const coverImg = item.cover_url
     ? `<img class="cover-img" src="${esc(item.cover_url)}" alt="" loading="lazy" onerror="this.remove()">`
@@ -83,7 +82,6 @@ function rowHtml(no: number, item: RepoItem, gain: string, unit: string, subs: s
             <span>${esc(owner)}</span>
           </a>
           <button class="meta-like${collected ? ' on' : ''}" data-act="collect" title="收藏">${STAR_SVG}<span>${collected ? '已收藏' : '收藏'}</span></button>
-          <button class="btn cta" data-act="trylist"${inTry ? ' disabled' : ''}>${inTry ? '已加入待试用' : '加入待试用'}</button>
           <button class="btn" data-act="copy">复制命令</button>
           <a class="btn" href="${esc(item.html_url)}" target="_blank" rel="noopener">项目链接</a>
         </div>
@@ -206,7 +204,7 @@ export function mountRankView(el: HTMLElement): void {
     if (!li) return;
     const item = currentItems.find((it) => it.full_name === li.dataset.repo);
     if (!item) return;
-    // 快捷按钮（收藏/待试用/复制命令）优先处理，其余按钮与链接自行跳转
+    // 快捷按钮（收藏/复制命令）优先处理，其余按钮与链接自行跳转
     const actEl = (e.target as HTMLElement).closest<HTMLElement>('[data-act]');
     if (actEl) {
       e.preventDefault();
@@ -216,12 +214,6 @@ export function mountRankView(el: HTMLElement): void {
           actEl.classList.toggle('on', added);
           actEl.querySelector('span')!.textContent = added ? '已收藏' : '收藏';
           toast(added ? '已收藏' : '已取消收藏');
-        });
-      } else if (act === 'trylist') {
-        void addToTrylist(refOf(item)).then(() => {
-          (actEl as HTMLButtonElement).disabled = true;
-          actEl.textContent = '已加入待试用';
-          toast('已加入待试用清单');
         });
       } else if (act === 'copy') {
         void navigator.clipboard

@@ -140,8 +140,8 @@ bindCollectionActions(minePane);
 // 数据变更时，若停留在「我的」则重渲染当前子页
 onData(() => {
   if (mineRendered && !minePane.classList.contains('hidden')) {
-    const active = minePane.querySelector<HTMLButtonElement>('.my-tab.active')?.dataset.tab ?? 'trylist';
-    renderMyPage(minePane, active as 'trylist');
+    const active = minePane.querySelector<HTMLButtonElement>('.my-tab.active')?.dataset.tab;
+    renderMyPage(minePane, active === 'stats' ? 'stats' : 'collections');
   }
 });
 

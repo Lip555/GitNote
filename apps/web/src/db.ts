@@ -1,10 +1,10 @@
 /**
  * 统一 IndexedDB 层（PRD §6）。
- * v1：cache；v2：collections / trylist / trylog / blocks。
+ * v1：cache；v2：业务表；v5：移除待试用/试用记录表。
  * 存储不可用（隐私模式等）时由各业务层自行降级内存缓存。
  */
 const DB_NAME = 'gitnote';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 import { setStorage, STORES } from '@gitnote/core/storage';
 
@@ -49,10 +49,12 @@ export function getDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORES.cache)) {
         db.createObjectStore(STORES.cache, { keyPath: '__key' });
       }
+      // v5 起移除待试用/试用记录体系，遗留表一并删除
+      for (const name of ['trylist', 'trylog']) {
+        if (db.objectStoreNames.contains(name)) db.deleteObjectStore(name);
+      }
       for (const name of [
         STORES.collections,
-        STORES.trylist,
-        STORES.trylog,
         STORES.blocks,
         STORES.settings,
         STORES.activity,

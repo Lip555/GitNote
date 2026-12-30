@@ -52,38 +52,6 @@ export interface ProjectRef {
   stars: number;
 }
 
-export type TryStatus = 'pending' | 'trying' | 'done' | 'abandoned';
-export type Priority = 'week' | 'later' | 'maybe';
-
-/** xgit_trylist（F6） */
-export interface TrylistEntry extends ProjectRef {
-  id: string;
-  priority: Priority;
-  remark: string;
-  status: TryStatus;
-  added_at: number;
-  updated_at: number;
-  abandon_reason?: string;
-}
-
-/** F7 试用记录模板 */
-export type Worked = 'yes' | 'partial' | 'no';
-export type Verdict = 'useful' | 'case' | 'not';
-
-export interface TryLog {
-  id: string;
-  trylist_id: string;
-  project: ProjectRef;
-  install_method: string;
-  worked: Worked;
-  blocker: string;
-  minutes: number | null;
-  verdict: Verdict;
-  comment: string;
-  rating: number;
-  created_at: number;
-}
-
 /** xgit_collections（F5） */
 export interface Collection extends ProjectRef {
   id: string;

@@ -10,8 +10,8 @@ import {
   setFollowTags,
   type FollowTag,
 } from './settings';
-import { applyRemoteData, getCollections, getTrylist, getTrylogs, onData } from './store';
-import type { Collection, TryLog, TrylistEntry } from './types';
+import { applyRemoteData, getCollections, onData } from './store';
+import type { Collection } from './types';
 
 /**
  * 同步引擎（后台尽力而为）：
@@ -22,8 +22,6 @@ import type { Collection, TryLog, TrylistEntry } from './types';
 
 export interface SyncPayload {
   collections: Collection[];
-  trylist: TrylistEntry[];
-  trylogs: TryLog[];
   followTags: FollowTag[];
   prefs: { lastGroup: string };
 }
@@ -48,8 +46,6 @@ export function collectPayload(): SyncPayload {
   const s = getSettings();
   return {
     collections: getCollections(),
-    trylist: getTrylist(),
-    trylogs: getTrylogs(),
     followTags: getFollowTags(),
     prefs: { lastGroup: s.lastGroup },
   };
@@ -72,8 +68,6 @@ async function applySynced(payload: SyncPayload): Promise<void> {
   try {
     await applyRemoteData({
       collections: payload.collections ?? [],
-      trylist: payload.trylist ?? [],
-      trylogs: payload.trylogs ?? [],
     });
     await setFollowTags(payload.followTags ?? []);
     if (payload.prefs?.lastGroup) await saveSettings({ lastGroup: payload.prefs.lastGroup });
@@ -96,8 +90,7 @@ export async function syncNow(): Promise<'ok' | 'skip' | 'fail'> {
     const serverDoc = (await head.json()) as { version: number; updated_at: number; payload: SyncPayload };
 
     const payload = collectPayload();
-    const hasLocal =
-      payload.collections.length + payload.trylist.length + payload.trylogs.length + payload.followTags.length > 0;
+    const hasLocal = payload.collections.length + payload.followTags.length > 0;
 
     let merged = serverDoc;
     if (hasLocal) {
