@@ -328,7 +328,7 @@ async function fetchRawText(fullName: string, path: string): Promise<string | nu
  * 无中文简介返回 null（含负缓存，瀑布流重复渲染不重复请求）；网络错误不缓存。
  */
 export async function getReadmeZhBrief(fullName: string): Promise<string | null> {
-  const key = `zh-brief:v1:${fullName}`;
+  const key = `zh-brief:v2:${fullName}`;
   const cached = await jsonGet<string>(key);
   if (cached !== null) return cached || null;
 

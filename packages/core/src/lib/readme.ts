@@ -221,6 +221,16 @@ const CJK_RE = /[\u4e00-\u9fa5]/g;
 const BADGE_RE = /\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g;
 /** 语言切换行里的链接多指向各语言 README */
 const LANG_LINK_RE = /\.(md|markdown)(\)|\s|$)|[./](zh|cn|ja|ko|en|ru|es|fr|de|pt)([./_)]|$)/i;
+/** 进入这些章节说明已过项目介绍，停止取简介（开发者预览/安装/使用等） */
+const SECTION_STOP_RE =
+  /预览|安装|部署|运行|使用|配置|快速开始|Quick|Install|Usage|Build|Deploy|Getting|测试|内测|公测|实验|特性|功能|问题|解决|方案|详解|原则|架构|结构|原理|目录|课程|大纲|更新|日志|发布|迁移|升级|FAQ|Roadmap|Design|社区|支持|贡献|许可|Licens|Contribut|Changelog|Release|Sponsor|赞助|鸣谢|交流|Discussion|Security|安全|文档|Docs|翻译|Translat|截图|演示|Demo|示例|Example|教程|Tutorial/i;
+/** 公告/阶段声明/赞助推广/社群引流行不算简介 */
+const NOTICE_RE = /赞助|sponsor|discord|关注我|follow me|加群|企微|问卷|点个?\s*star|处于.{0,8}阶段|正在快速迭代|破坏兼容|免责声明/i;
+/** 整块 HTML（图片/表格/折叠/代码块等）跳过；<p>/<strong> 等内联正文标签保留 */
+const STRUCT_HTML_RE = /^<(h[1-6]|img|br|div|table|thead|tbody|tr|td|details|summary|picture|source|svg|hr|pre|code|blockquote)\b/i;
+/** 语言名（用于识别「English | 简体中文 | …」这类纯语言导航行） */
+const LANG_TOKEN_RE =
+  /简体|繁體|繁体|中文|English|Japanese|日本語|日本语|한국어|한글|Español|Français|Deutsch|Русский|Português|Italiano|Polski|Dansk|Norsk|Türkçe|Українська|हिन्दी|Indonesia|Tiếng|فارسی|العربية|বাংলা|Ελληνικά|Čeština|Nederlands|Svenska|فارسی/i;
 
 /** 从主 README 找「中文选项页面」链接（简体中文/中文/zh-CN/README.zh-CN.md 等），返回路径或 raw/blob URL */
 export function findChineseReadmePath(md: string): string | null {
@@ -233,6 +243,7 @@ export function findChineseReadmePath(md: string): string | null {
     if (!textHit && !hrefHit) return;
     let score = textHit && hrefHit ? 3 : 2;
     if (/简体|zh[-_](CN|Hans)/i.test(`${text} ${h}`)) score += 1;
+    if (/^README[^/]*\.(md|markdown)$/i.test(h)) score += 1; // 仓库根 README 优先于目录里的文档
     hits.push({ href: h, score });
   };
   for (const m of md.matchAll(/\[([^\]]{0,40})\]\(\s*([^)\s]+)(?:\s+["'][^"']*["'])?\s*\)/g)) {
@@ -250,8 +261,8 @@ function stripInline(s: string): string {
     .replace(BADGE_RE, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&[a-z]+;/gi, ' ')
-    .replace(/[`*_~]/g, '')
+    .replace(/&#?[a-z0-9]+;/gi, ' ')
+    .replace(/[`*_~\\]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -272,6 +283,7 @@ function truncateBrief(text: string, max: number): string {
 export function extractChineseBrief(md: string): string {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   let inFence = false;
+  let inComment = false;
   let para: string[] = [];
   const take = (): string | null => {
     const text = stripInline(para.join(' '));
@@ -279,7 +291,9 @@ export function extractChineseBrief(md: string): string {
     if (!text) return null;
     const cjk = (text.match(CJK_RE) ?? []).length;
     const letters = text.replace(/[^A-Za-z一-龥]/g, '').length;
-    if (cjk < 4 || cjk < letters * 0.5) return null;
+    // 中文正文判定：开头就该见中文（跳过英文引子/译者说明），纯中文够量即可，中英混排按占比放宽
+    if (!/[一-龥]/.test(text.slice(0, 30))) return null;
+    if (cjk < 4 || (cjk < 8 && cjk < letters * 0.4)) return null;
     return truncateBrief(text, 60);
   };
   for (const raw of lines) {
@@ -291,13 +305,55 @@ export function extractChineseBrief(md: string): string {
       continue;
     }
     if (inFence) continue;
-    // 空行收段；标题/表格/引用/HTML/语言切换行/纯链接行各成一段跳过
+    // HTML 注释块（常是译者说明/维护备注）整块跳过
+    if (/^<!--/.test(line)) {
+      inComment = !line.includes('-->');
+      const done = take();
+      if (done) return done;
+      continue;
+    }
+    if (inComment) {
+      if (line.includes('-->')) inComment = false;
+      continue;
+    }
+    // 标题行：安装/使用/预览等非介绍章节直接停止取简介；其余标题收段跳过
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line) ?? /^<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/i.exec(line);
+    if (heading) {
+      const done = take();
+      if (done) return done;
+      if (SECTION_STOP_RE.test(stripInline(heading[2] ?? heading[1] ?? ''))) break;
+      continue;
+    }
+    // 结构化 HTML 整行跳过；<p>/<strong> 等内联正文标签按纯文本处理
+    if (STRUCT_HTML_RE.test(line)) {
+      const done = take();
+      if (done) return done;
+      continue;
+    }
+    // 空行收段；表格/引用/公告赞助/语言切换行/纯链接行各成一段跳过
     const links = line.match(/\[[^\]]*\]\([^)\s]+[^)]*\)/g) ?? [];
     const langLinks = links.filter((l) => LANG_LINK_RE.test(l)).length;
     const outside = line
       .replace(/\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, '')
+      .replace(/<[^>]+>/g, ' ')
       .replace(/[^A-Za-z0-9一-龥]/g, '');
-    if (!line || /^(#{1,6}\s|<|>|\||[-*=+~]{3,}\s*$)/.test(line) || langLinks >= 2 || !outside) {
+    const plain = stripInline(line);
+    const tokens = plain.split(/[|·•]+/).map((t) => t.trim()).filter(Boolean);
+    const isLangRow =
+      tokens.length >= 1 && (tokens.length >= 2 || plain.length <= 10) && tokens.every((t) => LANG_TOKEN_RE.test(t));
+    // 换行包住的表格/导航碎片（「xxx |」这类半行）
+    const isRowFragment = /^\||\|$/.test(plain);
+    if (
+      !line ||
+      !plain ||
+      /^(>|\||[-*=+~]{3,}\s*$)/.test(line) ||
+      NOTICE_RE.test(line) ||
+      langLinks >= 2 ||
+      isLangRow ||
+      isRowFragment ||
+      !outside
+    ) {
       const done = take();
       if (done) return done;
       continue;
