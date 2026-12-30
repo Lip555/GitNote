@@ -744,8 +744,54 @@ h1, h2, h3 { text-wrap: balance; }
 .gain-num span { font-size: 12px; color: var(--brand-text); }
 .rank-gain small { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
-  .rank-item { flex-wrap: wrap; }
-  .rank-gain { align-items: flex-start; width: 100%; margin-left: 40px; }
+  /* 榜单头部：子榜 Tab 收紧为单行横滑，口径说明紧凑 */
+  .rank-head { margin: 2px 0 10px; }
+  .rank-tabs { gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rank-tabs::-webkit-scrollbar { display: none; }
+  .rank-tabs .tag { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+  .rank-note { margin: 8px 0 0; font-size: 12px; line-height: 18px; }
+  .rank-list { gap: 10px; }
+
+  /* 榜单卡片：序号 + 封面 + 主信息 三列网格；操作行、数据行各占整行，消除旧版挤列与大段空白 */
+  .rank-item {
+    display: grid;
+    grid-template-columns: 22px 84px minmax(0, 1fr);
+    column-gap: 11px;
+    row-gap: 7px;
+    align-items: start;
+    padding: 14px;
+  }
+  .rank-no { grid-column: 1; grid-row: 1; min-width: 0; font-size: 14px; }
+  .rank-cover { grid-column: 2; grid-row: 1 / span 3; width: 84px; height: 70px; }
+  .rank-cover .poster { font-size: 13px; padding: 0 6px; }
+  /* rank-main 自身不占位，标题/描述/标签直接参与卡片网格 */
+  .rank-main { display: contents; }
+  .rank-title { grid-column: 3; grid-row: 1; min-width: 0; font-size: 14.5px; line-height: 20px; }
+  .rank-title a { overflow-wrap: anywhere; }
+  .rank-desc { grid-column: 3; grid-row: 2; min-width: 0; margin: 0; font-size: 12.5px; line-height: 18px; }
+  .rank-tags { grid-column: 3; grid-row: 3; margin-top: 0; gap: 6px; }
+  .rank-actions { grid-column: 1 / -1; grid-row: 4; margin-top: 2px; gap: 8px; }
+  .rank-actions .meta-author { flex: 1 1 auto; min-width: 0; }
+  .rank-actions .meta-author span { max-width: 96px; }
+  .rank-actions .btn { padding: 5px 12px; font-size: 13px; }
+  .rank-actions .meta-like { padding: 4px 8px; }
+
+  /* 涨幅数据：卡片底部整行横排，顶部分隔线与操作区隔开 */
+  .rank-gain {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    width: 100%;
+    margin: 2px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .gain-num b { font-size: 18px; }
+  .rank-gain small { font-size: 11.5px; }
+  .rank-gain small + small::before { content: "·"; margin-right: 10px; opacity: 0.5; }
 }
 
 /* ============ M2：详情浮层 ============ */
